@@ -1,4 +1,4 @@
-"""Test vectors calculated by hand from the paper's equations.
+"""Test vectors written out from the paper's equations and evaluated by this script.
 
 'hand' is the equation with the numbers filled in. Its value is compared with the
 reference model, with the trust-service functions if they can be imported, and, for

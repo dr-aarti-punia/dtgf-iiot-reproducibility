@@ -30,10 +30,10 @@ Measured on the running system with `experiments/run.py` (tables marked *model-l
 
 ## Independently calculated test vectors
 
-Offline: 51/51 vectors agree (hand expression = reference model = trust-service function).
+Offline: 51/51 vectors agree (written-out expression = reference model = trust-service function).
 Live (real entity, evidence through Kafka, value read from trust_scores): 20/20 agree.
 
-| vector | dimension | hand expression | expected | live |
+| vector | dimension | written-out expression | expected | live |
 |---|---|---|---|---|
 | V-I1 | identity | `30+20+25+15+10` | 100.000 | 100.00 |
 | V-I2 | identity | `30+0+25+15+10` | 80.000 | 80.00 |

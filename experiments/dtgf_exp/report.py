@@ -69,11 +69,11 @@ def build(run: Path) -> Path:
     L += ["## Independently calculated test vectors", ""]
     if vo:
         ok = sum(1 for r in vo if r["oracle_ok"] == "True" and r["service_ok"] in ("True", ""))
-        L += [f"Offline: {ok}/{len(vo)} vectors agree (hand expression = reference model = trust-service function)."]
+        L += [f"Offline: {ok}/{len(vo)} vectors agree (written-out expression = reference model = trust-service function)."]
     if vl:
         ok = sum(1 for r in vl if r["live_ok"] == "True")
         L += [f"Live (real entity, evidence through Kafka, value read from trust_scores): {ok}/{len(vl)} agree.", "",
-              table(["vector", "dimension", "hand expression", "expected", "live"],
+              table(["vector", "dimension", "written-out expression", "expected", "live"],
                     [[r["id"], r["dimension"], f"`{r['hand_expression']}`", f(r["expected"], 3), f(r["live_value"], 2)]
                      for r in vl])]
     if not vo and not vl:
