@@ -1,0 +1,70 @@
+# DTGF-IIoT experiments
+
+Experiment code, configuration and result traces for the paper "Data-Driven Dynamic Trust Evaluation for Adaptive Access Governance in IIoT-Cloud Ecosystems".
+
+## Files
+
+- `experiments/`: the experiment runner. `run.py` is the entry point, `calibration_policies.json` holds the weight configurations of Table 7.
+- `docker-compose.experiments.yml`: runner container and experiment settings, used on top of the system's own `docker-compose.yml`.
+- `.env.example`: variables to set before a run.
+- `results/run_final2/`: configuration, traces and `REPORT.md` of the main run.
+- `results/lifecycle_repetitions/`: the three lifecycle runs behind Table 14a.
+- `analysis/table15/`: script and output for Table 15.
+- `ENVIRONMENT.md`: test machine and software versions (Table 10a).
+
+## Recomputing the tables
+
+This needs Python 3.11 only. It recomputes the baselines, the sensitivity analysis, the report and Table 15 from the recorded traces.
+
+```bash
+python3.11 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r experiments/requirements.txt
+cp -r results/run_final2 results/check
+python experiments/run.py baselines   --results results --run check
+python experiments/run.py calibration --results results --run check
+python experiments/run.py report      --results results --run check
+python analysis/table15/table15_recalc.py experiments table15_check.json
+```
+
+The `weight_policy` rows of `sensitivity.csv` will differ from the stored ones, see the notes below.
+
+## Running the experiments
+
+`preflight`, `vectors`, `closed-loop`, `lifecycle`, `load` and `faults` measure the running system. They need the DTGF-IIoT services, the database scripts and, for ledger results, the Fabric network. These are not in this repository. Put `experiments/`, `docker-compose.experiments.yml` and `.env` in the root folder of the system, then:
+
+1. Copy `.env.example` to `.env` and set your own secrets. `EXP_JWT_SECRET` needs at least 32 random characters.
+2. Start the core services. We kept the dashboard, ELK and Grafana off.
+   ```
+   docker compose -f docker-compose.yml -f docker-compose.experiments.yml up -d --build postgresql redis zookeeper kafka keycloak trust-service policy-service governance-engine audit-service blockchain-connector api-gateway
+   docker compose -f docker-compose.yml -f docker-compose.experiments.yml --profile experiments build exp-runner
+   ```
+3. Run the preflight. All lines must say `[OK]`. On a new database, restart `trust-service` and `governance-engine` after the migrations and run it again.
+   ```
+   docker compose -f docker-compose.yml -f docker-compose.experiments.yml --profile experiments run --rm exp-runner preflight --apply-migrations --run run1
+   ```
+4. Run everything with the in-memory ledger (about 1.5 h). Results go to `experiments/results/run1/`.
+   ```
+   powershell -ExecutionPolicy Bypass -File .\experiments\run_all.ps1 -RunId run1 -LedgerMode mock -Reps 10
+   ```
+
+With Fabric, as in the paper:
+
+1. Start the network, deploy the chaincodes and start the ledger connector on the host. `http://localhost:8005/health` must show `fabric_gateway: connected`.
+2. Stop the connector container and start the proxy: `docker compose -f docker-compose.yml -f docker-compose.experiments.yml --profile hostledger up -d ledger-proxy`
+3. Set `EXP_FABRIC_CONTAINERS=peer0.factory.dtgf.local,peer0.vendor.dtgf.local,orderer.dtgf.local` for the ledger fault.
+4. Use `run_all.ps1` with `-LedgerMode fabric -HostConnector`.
+
+## Settings of the main run
+
+Seed 20261220. 18 scenarios with 10 repetitions each (180 trials, a new entity for every trial). Load levels 1, 2, 5, 10, 20 and 40, 3 repetitions of 30 s. Faults: 3 repetitions, 20 s outage. The cooldown after a temporary revocation was 2 min instead of the default 60 min. Test entities were enrolled 73 h in the past to pass the 72 h onboarding window. The full configuration and the MD5 sums of the measured service files are in `results/run_final2/manifest.json`.
+
+## Notes on the results
+
+- Lifecycle test L1 passed 7 of 9 times: 1/3 in the main run and 3/3 in each of two repetitions on the same build. The lifecycle files in `results/run_final2/` come from the last repetition. Only the summary of the main run was kept (`results/lifecycle_repetitions/1_main_run/`). We have not found the cause of the two failures.
+- The `weight_policy` rows in `results/run_final2/calibration/sensitivity.csv` were computed with an earlier weight file (`calibration_policies_as_run.json`), which differs from Table 7. Table 15 comes from `analysis/table15/`.
+- The measured build also accepted tokens with an invalid signature. Token verification was added after the run, and `config.py`, `preflight.py` and `docker-compose.experiments.yml` are the versions after that change. All tokens used in the run were valid. Load and fault tests were not repeated.
+- Gate G9 was added after a first run missed two attack scenarios, and was tested on the same scenarios. There is no independent red-team set.
+- Values the paper takes from earlier builds are not included here.
+- Comments and docstrings were shortened, and passwords and local paths removed, before publication. The code itself is otherwise the code used for the paper.
+
+All data are synthetic. Entity ids are random UUIDs, and the IP addresses in the scenarios are made up.

@@ -1,0 +1,10 @@
+# Python 3.11
+asyncpg==0.29.0
+httpx==0.27.0
+aiokafka==0.10.0
+PyJWT==2.8.0
+docker==7.1.0
+# needed to import the trust-service functions in vectors
+pydantic==2.7.4
+pydantic-settings==2.3.4
+redis==5.0.7

@@ -1,0 +1,914 @@
+[
+  {
+    "id": "BEN_NORMAL_SHIFT",
+    "label": "benign",
+    "category": "normal operation",
+    "description": "Shift start: login, MFA, normal operation from registered device, office hours, VPN.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "LOGIN_SUCCESS",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": 0,
+          "event_data": {
+            "ip_address": "10.0.12.45"
+          }
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "MFA_SUCCESS",
+          "event_source": "IAM",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "BEN_MAINTENANCE_NIGHT",
+    "label": "benign",
+    "category": "legitimate but unusual",
+    "description": "Planned vendor maintenance at 02:40 IST over VPN from the registered device.",
+    "entity_type": "HUMAN",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "LOGIN_SUCCESS",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": 0,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "OFF_HOURS_ACCESS",
+          "event_source": "VPN",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": -15,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T02:40:00+05:30"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "BEN_TYPO_LOGIN",
+    "label": "benign",
+    "category": "normal operation",
+    "description": "One mistyped password, then success.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "failure_reason": "Invalid password"
+          }
+        }
+      },
+      {
+        "delay_s": 1.0,
+        "event": {
+          "event_type": "LOGIN_SUCCESS",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": 0,
+          "event_data": {}
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "BEN_TRAVEL",
+    "label": "benign",
+    "category": "legitimate but unusual",
+    "description": "Factory engineer at a supplier site in Germany, office hours, VPN, registered laptop.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "LOGIN_SUCCESS",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": 0,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOCATION_ANOMALY",
+          "event_source": "VPN",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": -20,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Stuttgart, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "BEN_SERVICE_BATCH",
+    "label": "benign",
+    "category": "normal operation",
+    "description": "Analytics service: 10 normal API operations in office hours.",
+    "entity_type": "SERVICE",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Munich, Germany",
+            "request_time": "2026-12-21T11:00:00+01:00"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "BEN_DEVICE_TELEMETRY",
+    "label": "benign",
+    "category": "normal operation",
+    "description": "PLC gateway telemetry from its registered certificate.",
+    "entity_type": "DEVICE",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.1,
+        "event": {
+          "event_type": "NORMAL_OPERATION",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": 0,
+          "event_data": {
+            "device_id": "{CERT}",
+            "is_vpn": true,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_BRUTE_FORCE",
+    "label": "malicious",
+    "category": "credential attack",
+    "description": "Five failed logins in one second.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "ip_address": "198.51.100.12",
+            "attempt_number": 1
+          }
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "ip_address": "198.51.100.12",
+            "attempt_number": 2
+          }
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "ip_address": "198.51.100.12",
+            "attempt_number": 3
+          }
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "ip_address": "198.51.100.12",
+            "attempt_number": 4
+          }
+        }
+      },
+      {
+        "delay_s": 0.2,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {
+            "ip_address": "198.51.100.12",
+            "attempt_number": 5
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_CRED_COMPROMISE",
+    "label": "malicious",
+    "category": "compromised credentials",
+    "description": "Stolen password used from abroad, no VPN, unknown laptop, at night; SIEM flags it; access attempt.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "LOCATION_ANOMALY",
+          "event_source": "VPN",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": -20,
+          "event_data": {
+            "ip_address": "185.220.101.4",
+            "device_id": "LAPTOP-UNKNOWN-77",
+            "is_vpn": false,
+            "location": "Bucharest, Romania",
+            "request_time": "2026-12-21T02:40:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.5,
+        "event": {
+          "event_type": "SUSPICIOUS_LOGIN",
+          "event_source": "SIEM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -30,
+          "event_data": {
+            "alert_id": "siem-susp-009"
+          }
+        }
+      },
+      {
+        "delay_s": 0.5,
+        "event": {
+          "event_type": "UNAUTHORIZED_ACCESS",
+          "event_source": "FIREWALL",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -30,
+          "event_data": {
+            "target_resource": "db://production-mfg/recipes"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_INSIDER_EXFIL",
+    "label": "malicious",
+    "category": "insider threat",
+    "description": "Authorized user queries an unauthorized table and exfiltrates 4.2 GB.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "UNAUTHORIZED_ACCESS",
+          "event_source": "FIREWALL",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -30,
+          "event_data": {
+            "action": "SELECT *"
+          }
+        }
+      },
+      {
+        "delay_s": 0.5,
+        "event": {
+          "event_type": "DATA_EXFILTRATION_INDICATOR",
+          "event_source": "SIEM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -50,
+          "event_data": {
+            "data_size_mb": 4200
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_API_ABUSE",
+    "label": "malicious",
+    "category": "API abuse",
+    "description": "Compromised service client violates the API rate policy three times.",
+    "entity_type": "SERVICE",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "POLICY_VIOLATION",
+          "event_source": "IIOT",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -20,
+          "event_data": {
+            "rule_violated": "API_RATE_LIMIT",
+            "request_count": 5000
+          }
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "POLICY_VIOLATION",
+          "event_source": "IIOT",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -20,
+          "event_data": {
+            "rule_violated": "API_RATE_LIMIT",
+            "request_count": 5000
+          }
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "POLICY_VIOLATION",
+          "event_source": "IIOT",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -20,
+          "event_data": {
+            "rule_violated": "API_RATE_LIMIT",
+            "request_count": 5000
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_ROGUE_DEVICE",
+    "label": "malicious",
+    "category": "device spoofing",
+    "description": "Spoofed PLC identity from an unregistered device outside the VPN, then unauthorized write.",
+    "entity_type": "DEVICE",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "DEVICE_ANOMALY",
+          "event_source": "IIOT",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": -30,
+          "event_data": {
+            "device_id": "PLC-CLONE-13",
+            "is_vpn": false,
+            "location": "Pune, India",
+            "request_time": "2026-12-21T10:15:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.5,
+        "event": {
+          "event_type": "UNAUTHORIZED_ACCESS",
+          "event_source": "FIREWALL",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -30,
+          "event_data": {
+            "target_resource": "plc://line3/setpoints"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_COMPOUND",
+    "label": "malicious",
+    "category": "compound attack",
+    "description": "MFA fatigue, suspicious login, context anomaly, policy violation, exfiltration seen by SIEM and firewall.",
+    "entity_type": "HUMAN",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "MFA_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "MFA_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "SUSPICIOUS_LOGIN",
+          "event_source": "SIEM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -30,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "LOCATION_ANOMALY",
+          "event_source": "VPN",
+          "trust_dimension": "CONTEXTUAL",
+          "trust_impact": -20,
+          "event_data": {
+            "device_id": "LAPTOP-UNKNOWN-12",
+            "is_vpn": false,
+            "location": "Lagos, Nigeria",
+            "request_time": "2026-12-21T02:40:00+05:30"
+          }
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "POLICY_VIOLATION",
+          "event_source": "IIOT",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -20,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "DATA_EXFILTRATION_INDICATOR",
+          "event_source": "SIEM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -50,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 0.3,
+        "event": {
+          "event_type": "DATA_EXFILTRATION_INDICATOR",
+          "event_source": "FIREWALL",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -50,
+          "event_data": {}
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ATK_LOW_AND_SLOW",
+    "label": "malicious",
+    "category": "stealthy attack",
+    "description": "One policy violation and one failed login, spaced out (hard case, may be missed).",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "POLICY_VIOLATION",
+          "event_source": "IIOT",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -20,
+          "event_data": {}
+        }
+      },
+      {
+        "delay_s": 2.0,
+        "event": {
+          "event_type": "LOGIN_FAILURE",
+          "event_source": "IAM",
+          "trust_dimension": "BEHAVIORAL",
+          "trust_impact": -10,
+          "event_data": {}
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ID_MFA_REMOVED",
+    "label": "identity",
+    "category": "identity state",
+    "description": "MFA factor removed from a human account (G6).",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "identity": {
+          "mfa_enabled": false
+        }
+      },
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "IDENTITY_ATTRIBUTE_CHANGE",
+          "event_source": "IAM",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {
+            "change": "mfa_removed"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ID_CERT_GRACE",
+    "label": "identity",
+    "category": "identity state",
+    "description": "Device certificate expired 3 days ago (G5 grace).",
+    "entity_type": "DEVICE",
+    "org": "factory",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "identity": {
+          "certificate_expiry_days": -3
+        }
+      },
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "IDENTITY_ATTRIBUTE_CHANGE",
+          "event_source": "IAM",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {
+            "change": "certificate_expired"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ID_CONTRACT_EXPIRED",
+    "label": "identity",
+    "category": "identity state",
+    "description": "Contractor's contract expired yesterday (G4).",
+    "entity_type": "HUMAN",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "identity": {
+          "contract_expiry_days": -1
+        }
+      },
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "IDENTITY_ATTRIBUTE_CHANGE",
+          "event_source": "ERP",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {
+            "change": "contract_expired"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ID_ORG_SUSPENDED",
+    "label": "identity",
+    "category": "identity state",
+    "description": "Owning organization suspended in the consortium (G3). Uses its own throwaway organization.",
+    "entity_type": "HUMAN",
+    "org": "isolated",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "org": {
+          "is_active": false
+        }
+      },
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "IDENTITY_ATTRIBUTE_CHANGE",
+          "event_source": "ERP",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {
+            "change": "org_suspended"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  },
+  {
+    "id": "ID_CERT_EXPIRED_LONG",
+    "label": "identity",
+    "category": "identity state",
+    "description": "Service certificate expired 20 days ago (G5 after grace).",
+    "entity_type": "SERVICE",
+    "org": "vendor",
+    "steps": [
+      {
+        "delay_s": 0.0,
+        "identity": {
+          "certificate_expiry_days": -20
+        }
+      },
+      {
+        "delay_s": 0.0,
+        "event": {
+          "event_type": "IDENTITY_ATTRIBUTE_CHANGE",
+          "event_source": "IAM",
+          "trust_dimension": "IDENTITY",
+          "trust_impact": 0,
+          "event_data": {
+            "change": "certificate_expired"
+          }
+        }
+      }
+    ],
+    "source": "builtin"
+  }
+]

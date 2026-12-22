@@ -1,0 +1,153 @@
+{
+  "created_at": "2026-12-21T19:42:34.036481+00:00",
+  "runner": {
+    "python": "3.11.18",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"
+  },
+  "config": {
+    "kafka_brokers": "kafka:9092",
+    "kafka_topic": "trust-evidence-events",
+    "trust_url": "http://trust-service:8001",
+    "governance_url": "http://governance-engine:8003",
+    "gateway_url": "http://api-gateway:80",
+    "ledger_url": "http://host.docker.internal:8005",
+    "ledger_mode": "fabric",
+    "pep_route": "gateway",
+    "results_dir": "/results",
+    "seed": 20261220,
+    "repetitions": 10,
+    "trial_timeout_s": 30.0,
+    "ledger_timeout_s": 60.0,
+    "poll_interval_s": 0.02,
+    "warmup_evaluations": 5,
+    "enrolled_hours_ago": 73.0,
+    "containers": {
+      "kafka": "dtgf-kafka",
+      "keycloak": "dtgf-keycloak",
+      "redis": "dtgf-redis",
+      "governance": "dtgf-governance-engine",
+      "trust": "dtgf-trust-service",
+      "ledger": "none",
+      "postgresql": "dtgf-postgresql",
+      "gateway": "dtgf-api-gateway"
+    },
+    "fabric_containers": "peer0.factory.dtgf.local,peer0.vendor.dtgf.local,orderer.dtgf.local",
+    "entity_prefix": "EXP-"
+  },
+  "fixture": {
+    "fresh_entity_per_trial": true,
+    "enrolled_hours_ago": 73.0,
+    "warmup_real_evaluations": 6,
+    "note": "Entity enrolment date is set in the past so the 72 h onboarding window is satisfied; the qualifying evaluations themselves are real evaluations of the running trust service."
+  },
+  "code_md5": {
+    "services/trust-service/app/config.py": "44610787d1acf02f2c80bf600a79e6bd",
+    "services/trust-service/app/modules/trust_aggregator.py": "4566e92f15a7449796cdb65503574c16",
+    "services/trust-service/app/modules/behavioral_trust.py": "987bae07e419c9a6873336408c051609",
+    "services/trust-service/app/modules/contextual_trust.py": "61ff0f1c68d012af513c33a80042bee0",
+    "services/trust-service/app/modules/historical_trust.py": "96a06f1916fbf0b9ce264089f0983ff8",
+    "services/trust-service/app/modules/identity_trust.py": "137b7f7dfbfdd0f672d1a71beb551d09",
+    "services/trust-service/app/modules/gates.py": "769e098fb0d36927e939256dde180d96",
+    "services/trust-service/app/services/kafka_consumer.py": "6d18eca67b6fc6ee9b154e8d3c6d6edd",
+    "services/trust-service/app/services/outbox_relay.py": "79af7e3be5b67ec34ad2350888d39f42",
+    "services/governance-engine/src/governance.service.ts": "89c4b33c5b113e64fe241095444cab12",
+    "services/governance-engine/src/lifecycle.ts": "2cd32d29da1c2c81f2215857d3dc5be1",
+    "services/governance-engine/src/pep.service.ts": "2f845e47fed989ae5e1aa1407fd13b3b",
+    "services/blockchain-connector/src/blockchain.service.ts": "b469e18ba4c313eae9da1e70100c8e1a",
+    "services/api-gateway/nginx.conf": "b1ef099ee816db86ffcf69f479a3b428"
+  },
+  "runner_env_revision_params": {
+    "TEMP_REVOKE_COOLDOWN_MINUTES": "2"
+  },
+  "active_policy": {
+    "policy_id": "f0000000-0000-0000-0000-000000000001",
+    "policy_name": "Standard Industrial Trust Policy",
+    "policy_version": "4.1",
+    "weight_identity": 0.2,
+    "weight_behavioral": 0.35,
+    "weight_contextual": 0.25,
+    "weight_historical": 0.2,
+    "threshold_full_access": 80.0,
+    "threshold_limited": 60.0,
+    "threshold_read_only": 40.0,
+    "threshold_monitoring": 25.0,
+    "threshold_temp_revoke": 10.0
+  },
+  "trust_service_health": {
+    "status": "ok",
+    "service": "DTGF Trust Service",
+    "version": "1.0.0",
+    "uptime_seconds": 130.85,
+    "timestamp": "2026-12-21T19:42:34.102083+00:00",
+    "dependencies": {
+      "postgresql": "connected",
+      "redis": "connected",
+      "kafka": "consuming"
+    },
+    "kafka_consumer": {
+      "state": "consuming",
+      "assigned_partitions": 1,
+      "consumed": 24,
+      "recorded": 24,
+      "duplicates": 0,
+      "errors": 0,
+      "last_event_at": "2026-12-21T19:42:30.459834+00:00",
+      "last_error": null
+    },
+    "outbox_relay": {
+      "sent": 105,
+      "failed_attempts": 0,
+      "dead": 0
+    },
+    "modules": {
+      "identity_trust": "active",
+      "behavioral_trust": "active",
+      "contextual_trust": "active",
+      "historical_trust": "active",
+      "gates": "active"
+    }
+  },
+  "governance_health": {
+    "status": "ok",
+    "service": "DTGF Governance Engine",
+    "version": "1.0.0",
+    "uptime_seconds": 301,
+    "timestamp": "2026-12-21T19:42:34.104Z",
+    "dependencies": {
+      "postgresql": "connected",
+      "redis": "connected"
+    },
+    "trust_service": {
+      "enabled": true,
+      "degraded": false,
+      "lastOkAt": "2026-12-21T19:42:33.973Z",
+      "thresholdMs": 5000
+    },
+    "fast_path": {
+      "enabled": true,
+      "graceMs": 3000,
+      "applied": 9,
+      "skippedIngested": 36
+    }
+  },
+  "ledger": {
+    "http": 200,
+    "fabric_gateway": "connected",
+    "raw": {
+      "status": "ok",
+      "service": "DTGF Blockchain Connector",
+      "version": "1.0.0",
+      "uptime_seconds": 36851,
+      "timestamp": "2026-12-21T19:42:34.108Z",
+      "dependencies": {
+        "fabric_gateway": "connected",
+        "governance_contract": "available",
+        "trust_policy_contract": "available"
+      }
+    },
+    "mode_requested": "fabric"
+  },
+  "postgresql": "PostgreSQL 15.20 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "docker_host": "docker socket not mounted: fill hardware by hand (see README)",
+  "step": "closed-loop"
+}

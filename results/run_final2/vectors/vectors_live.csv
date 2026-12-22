@@ -1,0 +1,21 @@
+id,dimension,hand_expression,expected,live_value,live_ok
+V-I1,identity,30+20+25+15+10,100.0,100.0,True
+V-I2,identity,30+0+25+15+10,80.0,80.0,True
+V-I3,identity,0+20+25+15+10,70.0,70.0,True
+V-I4,identity,30+20+0+15+10,75.0,75.0,True
+V-I5,identity,30+20+25+0+10,85.0,85.0,True
+V-I6,identity,30+20+25+15+0,90.0,90.0,True
+V-B1,behavioral,100-10,90.0,90.0,True
+V-B2,behavioral,100-10*math.exp(-0.05*2),90.95162581964041,90.95,True
+V-B3,behavioral,100-50*math.exp(-0.05*10),69.67346701436833,69.67,True
+V-B4,behavioral,100,100.0,100.0,True
+V-B5,behavioral,100-5*10,50.0,50.0,True
+V-B6,behavioral,"max(0, 100-150)",0.0,0.0,True
+V-B7,behavioral,100,100.0,100.0,True
+V-B8,behavioral,100-20*math.exp(-0.05*1)-30*math.exp(-0.05*5),57.61138801784357,57.61,True
+V-C1,contextual,100-30,70.0,70.0,True
+V-C2,contextual,100-20-20,60.0,60.0,True
+V-C3,contextual,100-15,85.0,85.0,True
+V-C4,contextual,100-30-20-20-15,15.0,15.0,True
+V-C5,contextual,100,100.0,100.0,True
+V-C6,contextual,100-20*math.exp(-0.05*4),83.62538493844036,83.63,True

@@ -1,0 +1,27 @@
+{
+  "_note": "Weight sets = paper Table 7. Order [identity, behavioral, contextual, historical]. default_v4.1 = Standard (active policy). Each row sums to 1.",
+  "default_v4.1": [
+    0.2,
+    0.35,
+    0.25,
+    0.2
+  ],
+  "behavior_heavy": [
+    0.15,
+    0.5,
+    0.2,
+    0.15
+  ],
+  "context_heavy": [
+    0.15,
+    0.25,
+    0.45,
+    0.15
+  ],
+  "history_heavy": [
+    0.15,
+    0.25,
+    0.15,
+    0.45
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "L1_TEMP_REVOCATION_RECOVERY": {
+    "runs": 3,
+    "passed": 3,
+    "event_to_revocation_ms": {
+      "n": 3,
+      "mean": 933.9846666666667,
+      "sd": 30.084776371669,
+      "ci95_low": 859.2439072376776,
+      "ci95_high": 1008.7254260956558,
+      "p50": 918.844,
+      "p95": 963.6532000000001,
+      "p99": 967.63624,
+      "min": 914.4780000000001,
+      "max": 968.6320000000001,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "fix_to_recovery_ms": {
+      "n": 3,
+      "mean": 121623.60366666666,
+      "sd": 37.65608835676783,
+      "ci95_low": 121530.05320758595,
+      "ci95_high": 121717.15412574737,
+      "p50": 121633.59,
+      "p95": 121653.093,
+      "p99": 121654.8266,
+      "min": 121581.96100000001,
+      "max": 121655.26,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "cooldown_s_configured": [
+      120.0
+    ]
+  },
+  "L2_IMMEDIATE_REVOCATION_MANUAL_UNBLOCK": {
+    "runs": 3,
+    "passed": 3,
+    "event_to_revocation_ms": {
+      "n": 3,
+      "mean": 698.0603333333333,
+      "sd": 514.774007508473,
+      "ci95_low": -580.8124021714964,
+      "ci95_high": 1976.933068838163,
+      "p50": 969.1189999999999,
+      "p95": 1015.5113,
+      "p99": 1019.6350600000001,
+      "min": 104.396,
+      "max": 1020.666,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "fix_to_recovery_ms": {
+      "n": 0,
+      "mean": null,
+      "sd": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "min": null,
+      "max": null,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "cooldown_s_configured": []
+  },
+  "L3_REPEATED_EVENTS_AND_HANDOFFS": {
+    "runs": 3,
+    "passed": 3,
+    "event_to_revocation_ms": {
+      "n": 0,
+      "mean": null,
+      "sd": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "min": null,
+      "max": null,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "fix_to_recovery_ms": {
+      "n": 0,
+      "mean": null,
+      "sd": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "min": null,
+      "max": null,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "cooldown_s_configured": []
+  },
+  "L4_CONCURRENT_REQUESTS": {
+    "runs": 3,
+    "passed": 3,
+    "event_to_revocation_ms": {
+      "n": 3,
+      "mean": 639.2006666666666,
+      "sd": 87.32487361762013,
+      "ci95_low": 422.25614660143935,
+      "ci95_high": 856.1451867318939,
+      "p50": 612.889,
+      "p95": 724.2792999999999,
+      "p99": 734.18066,
+      "min": 568.057,
+      "max": 736.656,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "fix_to_recovery_ms": {
+      "n": 0,
+      "mean": null,
+      "sd": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "min": null,
+      "max": null,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "cooldown_s_configured": []
+  }
+}

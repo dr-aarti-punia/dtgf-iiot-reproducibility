@@ -1,0 +1,73 @@
+# Runner and settings for the experiments. Use with docker-compose.yml, see README.md.
+services:
+  exp-runner:
+    build:
+      context: ./experiments
+    container_name: dtgf-exp-runner
+    profiles: ["experiments"]
+    working_dir: /work/experiments
+    environment:
+      EXP_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql:5432/${POSTGRES_DB}
+      EXP_REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      EXP_KAFKA_BROKERS: kafka:9092
+      EXP_TRUST_URL: http://trust-service:8001
+      EXP_GOVERNANCE_URL: http://governance-engine:8003
+      EXP_GATEWAY_URL: http://api-gateway:80
+      # connector on the host: EXP_LEDGER_URL=http://host.docker.internal:8005, EXP_C_LEDGER=none
+      EXP_LEDGER_URL: ${EXP_LEDGER_URL:-http://blockchain-connector:8005}
+      EXP_C_LEDGER: ${EXP_C_LEDGER:-dtgf-blockchain-connector}
+      EXP_PEP_ROUTE: ${EXP_PEP_ROUTE:-gateway}
+      EXP_JWT_SECRET: ${EXP_JWT_SECRET:-}
+      EXP_RESULTS_DIR: /results
+      EXP_REPETITIONS: ${EXP_REPETITIONS:-10}
+      EXP_SEED: ${EXP_SEED:-20261220}
+      LEDGER_MODE: ${LEDGER_MODE:-mock}
+      EXP_FABRIC_CONTAINERS: ${EXP_FABRIC_CONTAINERS:-}
+      # copied into the manifest
+      TEMP_REVOKE_COOLDOWN_MINUTES: ${TEMP_REVOKE_COOLDOWN_MINUTES:-2}
+      OUTBOX_POLL_SECONDS: ${OUTBOX_POLL_SECONDS:-1.0}
+    volumes:
+      - ./experiments:/work/experiments
+      - ./services:/work/services:ro
+      - ./database:/work/database:ro
+      - ./experiments/results:/results
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [dtgf-network]
+
+  trust-service:
+    environment:
+      KAFKA_AUTO_OFFSET_RESET: earliest
+      OUTBOX_POLL_SECONDS: ${OUTBOX_POLL_SECONDS:-1.0}
+      GATES_ENABLED: ${GATES_ENABLED:-true}
+
+  governance-engine:
+    environment:
+      TEMP_REVOKE_COOLDOWN_MINUTES: ${TEMP_REVOKE_COOLDOWN_MINUTES:-2}
+      RECONCILE_INTERVAL_MS: "30000"
+      # for the runner's HS256 test tokens; empty = Keycloak tokens only
+      PEP_HS256_SECRET: ${EXP_JWT_SECRET:-}
+      BLOCKCHAIN_CONNECTOR_URL: ${BLOCKCHAIN_CONNECTOR_URL:-http://blockchain-connector:8005}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  audit-service:
+    environment:
+      BLOCKCHAIN_CONNECTOR_URL: ${BLOCKCHAIN_CONNECTOR_URL:-http://blockchain-connector:8005}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  blockchain-connector:
+    environment:
+      # true = in-memory ledger; false needs the FABRIC_* paths
+      MOCK_LEDGER: ${MOCK_LEDGER:-true}
+
+  # forwards 'blockchain-connector' to a connector on the host (nginx needs the name)
+  ledger-proxy:
+    image: alpine/socat:latest
+    container_name: dtgf-ledger-proxy
+    profiles: ["hostledger"]
+    command: TCP-LISTEN:8005,fork,reuseaddr TCP:host.docker.internal:8005
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks:
+      dtgf-network:
+        aliases: [blockchain-connector]
+    restart: unless-stopped

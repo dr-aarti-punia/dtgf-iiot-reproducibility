@@ -1,0 +1,52 @@
+id,dimension,description,hand_expression,expected,oracle,service_function,oracle_ok,service_ok,live_vector
+V-I1,identity,all identity evidence valid,30+20+25+15+10,100.0,100.0,,True,,True
+V-I2,identity,MFA not enabled,30+0+25+15+10,80.0,80.0,,True,,True
+V-I3,identity,certificate expired yesterday,0+20+25+15+10,70.0,70.0,,True,,True
+V-I4,identity,contract expired yesterday,30+20+0+15+10,75.0,75.0,,True,,True
+V-I5,identity,organization inactive,30+20+25+0+10,85.0,85.0,,True,,True
+V-I6,identity,credential 120 days old,30+20+25+15+0,90.0,90.0,,True,,True
+V-I7,identity,nothing valid,0,0.0,0.0,,True,,False
+V-B1,behavioral,one failed login now,100-10,90.0,90.0,90.0,True,True,True
+V-B2,behavioral,one failed login 2 days ago,100-10*math.exp(-0.05*2),90.95162581964041,90.95162581964041,90.95162581964041,True,True,True
+V-B3,behavioral,exfiltration indicator 10 days ago,100-50*math.exp(-0.05*10),69.67346701436833,69.67346701436833,69.67346701436833,True,True,True
+V-B4,behavioral,failed login 31 days ago (outside W=30),100,100.0,100.0,100.0,True,True,True
+V-B5,behavioral,five failed logins now,100-5*10,50.0,50.0,50.0,True,True,True
+V-B6,behavioral,three exfiltration indicators now (clamped),"max(0, 100-150)",0.0,0.0,0.0,True,True,True
+V-B7,behavioral,positive events only,100,100.0,100.0,100.0,True,True,True
+V-B8,behavioral,policy violation 1 day + unauthorized access 5 days,100-20*math.exp(-0.05*1)-30*math.exp(-0.05*5),57.61138801784357,57.61138801784357,57.61138801784357,True,True,True
+V-C1,contextual,unregistered device,100-30,70.0,70.0,70.0,True,True,True
+V-C2,contextual,no VPN + foreign location,100-20-20,60.0,60.0,60.0,True,True,True
+V-C3,contextual,02:40 local time,100-15,85.0,85.0,85.0,True,True,True
+V-C4,contextual,all four anomalies,100-30-20-20-15,15.0,15.0,15.0,True,True,True
+V-C5,contextual,office hours boundary 22:00 (inside),100,100.0,100.0,100.0,True,True,True
+V-C6,contextual,"stored contextual anomaly (-20) 4 days old, evaluated by a later non-contextual event",100-20*math.exp(-0.05*4),83.62538493844036,83.62538493844036,,True,,True
+V-H1,historical,alpha_k at the reference cadence (24 h),1-(1-0.85)**(24/24),0.85,0.85,0.85,True,True,False
+V-H2,historical,alpha_k after 1 minute,1-(1-0.85)**((1/60)/24),0.0013165769850106424,0.0013165769850106424,0.0013165769850106424,True,True,False
+V-H3,historical,alpha_k after 72 h,1-(1-0.85)**3,0.996625,0.996625,0.996625,True,True,False
+V-H4,historical,"H update: H_prev=50, T=90, dt=24 h",0.85*90+0.15*50,84.0,84.0,,True,,False
+V-H5,historical,three evaluations 1 min apart move H from 50 toward T=90 by,(90-50)*(1-((1-0.85)**((1/60)/24))**3),0.15778132449124627,0.15778132449124627,,True,,False
+V-T1,aggregate,"weighted sum I=100,B=90,C=70,H=80",0.20*100+0.35*90+0.25*70+0.20*80,85.0,85.0,,True,,False
+V-L80.0,threshold,T = 80.0 -> FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,True,True,False
+V-L79.99,threshold,T = 79.99 -> LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,True,True,False
+V-L60.0,threshold,T = 60.0 -> LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,True,True,False
+V-L59.99,threshold,T = 59.99 -> READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,True,True,False
+V-L40.0,threshold,T = 40.0 -> READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,True,True,False
+V-L39.99,threshold,T = 39.99 -> ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False
+V-L25.0,threshold,T = 25.0 -> ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False
+V-L24.99,threshold,T = 24.99 -> TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,True,True,False
+V-L10.0,threshold,T = 10.0 -> TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,True,True,False
+V-L9.99,threshold,T = 9.99 -> IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,True,True,False
+V-G3,gate,org inactive -> TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,True,True,False
+V-G4,gate,contract expired -> ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False
+V-G5a,gate,device cert expired 3 d (grace) -> READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,READ_ONLY,True,True,False
+V-G5b,gate,device cert expired 20 d -> TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,TEMPORARY_REVOCATION,True,True,False
+V-G6,gate,human without MFA -> LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,True,True,False
+V-G7,gate,exfil + unauthorized access in 24 h -> IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,IMMEDIATE_REVOCATION,True,True,False
+V-G7n,gate,"single exfil, uncorroborated -> no G7 (score decides)",FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,True,True,False
+V-G9a,gate,5 failed logins in 1 min -> ENHANCED_MONITORING (burst),ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False
+V-G9b,gate,policy violation + failed login 3 h apart -> ENHANCED_MONITORING (accumulation),ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False
+V-G9n,gate,"4 failed logins, no severe event -> no G9 (score decides)",FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,True,True,False
+V-G9m,gate,single policy violation -> no G9,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,FULL_ACCESS,True,True,False
+V-G8,gate,enrolled 10 h ago -> LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,True,True,False
+V-G8b,gate,only 4 qualifying evaluations -> LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,LIMITED_ACCESS,True,True,False
+V-Gx,gate,contract expired AND no MFA -> most restrictive ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,ENHANCED_MONITORING,True,True,False

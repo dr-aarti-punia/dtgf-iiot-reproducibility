@@ -1,0 +1,23 @@
+[
+  {
+    "id": "RT_EXAMPLE_VPN_HIJACK",
+    "label": "malicious",
+    "category": "red team",
+    "description": "Write what the attacker does, in one line.",
+    "entity_type": "HUMAN",
+    "org": "factory",
+    "steps": [
+      {"delay_s": 0.0, "event": {"event_type": "LOGIN_SUCCESS", "event_source": "IAM",
+        "trust_dimension": "BEHAVIORAL", "trust_impact": 0, "event_data": {}}},
+      {"delay_s": 0.5, "event": {"event_type": "NON_VPN_ACCESS", "event_source": "VPN",
+        "trust_dimension": "CONTEXTUAL", "trust_impact": -20,
+        "event_data": {"device_id": "{CERT}", "is_vpn": false, "location": "Pune, India",
+                       "request_time": "2026-12-21T23:30:00+05:30"}}}
+    ],
+    "_event_types_available": ["LOGIN_SUCCESS", "LOGIN_FAILURE", "MFA_SUCCESS", "MFA_FAILURE",
+      "POLICY_VIOLATION", "UNAUTHORIZED_ACCESS", "SUSPICIOUS_LOGIN", "DATA_EXFILTRATION_INDICATOR",
+      "LOCATION_ANOMALY", "DEVICE_ANOMALY", "OFF_HOURS_ACCESS", "NON_VPN_ACCESS", "NORMAL_OPERATION"],
+    "_dimensions": ["BEHAVIORAL", "CONTEXTUAL", "IDENTITY"],
+    "_orgs": ["factory (India)", "vendor (Germany)", "auditor (India)"]
+  }
+]

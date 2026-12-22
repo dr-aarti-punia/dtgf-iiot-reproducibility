@@ -1,0 +1,70 @@
+{
+  "trials": 180,
+  "computed_eq_enforced": {
+    "k": 180,
+    "n": 180,
+    "p": 1.0,
+    "ci95_low": 0.9791037501849418,
+    "ci95_high": 1.0
+  },
+  "pep_new_token_matches_enforced": {
+    "k": 180,
+    "n": 180,
+    "p": 1.0,
+    "ci95_low": 0.9791037501849418,
+    "ci95_high": 1.0
+  },
+  "pep_old_token_matches_enforced": {
+    "k": 180,
+    "n": 180,
+    "p": 1.0,
+    "ci95_low": 0.9791037501849418,
+    "ci95_high": 1.0
+  },
+  "revocations": 40,
+  "old_token_refused_after_revocation": 40,
+  "trials_not_settled": 0,
+  "inconsistent_trials": [],
+  "scoring_accuracy_vs_oracle": {
+    "evaluations_checked": 1610,
+    "mismatches": 0,
+    "agreement": {
+      "k": 1610,
+      "n": 1610,
+      "p": 1.0,
+      "ci95_low": 0.9976195929018064,
+      "ci95_high": 0.9999999999999998
+    },
+    "examples": []
+  },
+  "ledger": {
+    "mode_requested": "fabric",
+    "decisions": 150,
+    "status_counts": {
+      "COMMITTED_MOCK": 1,
+      "COMMITTED": 149
+    },
+    "anchored_committed": {
+      "k": 149,
+      "n": 150,
+      "p": 0.9933333333333333,
+      "ci95_low": 0.9632062470660241,
+      "ci95_high": 0.9988222289768665
+    },
+    "anchor_observed_ms": {
+      "n": 149,
+      "mean": 1384.3518859060403,
+      "sd": 532.8415917202092,
+      "ci95_low": 1298.7938011646359,
+      "ci95_high": 1469.9099706474447,
+      "p50": 1058.381,
+      "p95": 2090.9134,
+      "p99": 2098.13184,
+      "min": 73.715,
+      "max": 2104.024,
+      "p95_ci95_low": 2078.7452,
+      "p95_ci95_high": 2095.932
+    },
+    "note": "COMMITTED_MOCK = connector unreachable / in-memory fallback; counted as NOT anchored."
+  }
+}
