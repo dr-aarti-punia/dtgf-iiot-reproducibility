@@ -68,3 +68,8 @@ Seed 20261220. 18 scenarios with 10 repetitions each (180 trials, a new entity f
 - Comments and docstrings were shortened, and passwords and local paths removed, before publication. The code itself is otherwise the code used for the paper.
 
 All data are synthetic. Entity ids are random UUIDs, and the IP addresses in the scenarios are made up.
+
+
+## AI assistance
+
+AI tools were used in preparing this package and the paper; their use is described in the paper.
