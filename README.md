@@ -73,3 +73,8 @@ All data are synthetic. Entity ids are random UUIDs, and the IP addresses in the
 ## AI assistance
 
 AI tools were used in preparing this package and the paper; their use is described in the paper.
+
+## License
+
+- Code (the `experiments/` runner and the `analysis/` script): MIT License, see `LICENSE`.
+- Data (the result traces under `results/` and the recomputed tables): Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
