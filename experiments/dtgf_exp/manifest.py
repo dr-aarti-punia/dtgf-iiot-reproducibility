@@ -1,4 +1,5 @@
-"""Run manifest: hardware, container limits, service health, parameters, code hashes."""
+"""Run manifest (R2.13 / R1.11 reproducibility): hardware, container limits,
+service health, ledger mode, parameters, code fingerprints, fixture settings."""
 from __future__ import annotations
 
 import hashlib
@@ -22,6 +23,9 @@ CODE_FILES = [
     "services/governance-engine/src/governance.service.ts",
     "services/governance-engine/src/lifecycle.ts",
     "services/governance-engine/src/pep.service.ts",
+    "services/governance-engine/src/token-verifier.ts",
+    "services/governance-engine/src/resilience.service.ts",
+    "database/migrations/003_contextual_penalty.sql",
     "services/blockchain-connector/src/blockchain.service.ts",
     "services/api-gateway/nginx.conf",
 ]

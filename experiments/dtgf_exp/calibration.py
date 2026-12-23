@@ -1,11 +1,19 @@
-"""Parameter sensitivity on the labelled scenarios, using the reference model.
+"""
+R1.10 / R2.15 parameter calibration and sensitivity on the labelled scenario set
+(built-in + red-team), with the reference model (oracle.py). These are
+MODEL-LEVEL results (the model is validated against the live system by
+`baselines/model_vs_live_agreement.json` and the oracle replay in closed_loop);
+label them as such in the paper.
 
-One factor is varied at a time around the deployed values: penalty scale, decay
-lambda, window, alpha, threshold shift, weight policy. These are model-level
-results, not measurements of the running system.
+Sweeps (one factor at a time around the deployed values, plus weight policies):
+  penalty_scale, decay lambda, window W, alpha, threshold shift, weight policy
+For every setting: precision, recall, FPR, authorization flips vs. deployed,
+false restrictions (benign restricted), missed restrictions (malicious not),
+mean recovery time (hours, hourly re-evaluation, no new evidence).
 
-cadence_test() checks whether rapid clean evaluations can pump up the history
-term, for time-aware and fixed alpha.
+Cadence test (R2.15): after a severe event, an adversary triggers bursts of
+clean evaluations to pump history; we report H and the level after k rapid
+evaluations for time-aware vs fixed alpha, and irregular cadences.
 """
 from __future__ import annotations
 
@@ -30,7 +38,9 @@ def _metrics(sc: list[dict], p: oracle.Params, ref: dict | None = None) -> dict:
     tn = sum(1 for k, r in res.items() if lab[k] == "benign" and rank(r["final"]) <= rank(r["baseline"]))
     c = stats.classification(tp, fp, tn, fn)
     flips = sum(1 for k in res if ref and res[k]["final"] != ref[k]["final"]) if ref else 0
-    rec = [recovery_hours(s, p) for s in sc if lab[s["id"]] != "identity"]
+    # audit fix B2: only attacks that were restricted in this setting (benign zeros are no recovery)
+    rec = [recovery_hours(s, p) for s in sc if lab[s["id"]] == "malicious"
+           and rank(res[s["id"]]["final"]) > rank(res[s["id"]]["baseline"])]
     rec = [r for r in rec if r is not None]
     return {"precision": c["precision"], "recall": c["recall_detection_rate"], "fpr": c["false_positive_rate"],
             "false_restrictions": fp, "missed_restrictions": fn, "authorization_flips_vs_deployed": flips,
@@ -48,7 +58,7 @@ def recovery_hours(s: dict, p: oracle.Params, max_hours: int = 24 * 60):
     r = simulate_dtgf(s, p)
     if rank(r["final"]) <= rank(r["baseline"]):
         return 0.0
-    # age the scenario's events hour by hour
+    # rebuild the evidence of the scenario, then age it hour by hour
     from .models import _events
     from datetime import datetime, timezone
     today = datetime.now(timezone.utc).date()
@@ -57,13 +67,13 @@ def recovery_hours(s: dict, p: oracle.Params, max_hours: int = 24 * 60):
     events = []
     for t, kind, x in _events(s):
         if kind == "event":
-            ctx = None
+            ctx = x["event_data"] if x.get("trust_dimension") == "CONTEXTUAL" else None
             events.append(oracle.Event(x["event_type"], x.get("trust_dimension", "BEHAVIORAL"),
                                        float(x.get("trust_impact", 0)), x.get("event_source", "IAM"), 0.0, ctx))
         elif kind != "event":
             return None   # identity / org changes do not recover by time
     q = oracle.Params(**{**p.as_dict(), "gates": False, "onboarding_gate": False})
-    h = r["trace"][-1][1] if r["trace"] else q.h0
+    h = r["h"]   # audit fix B2: H after the last evaluation (was: the last aggregate score T)
     for hour in range(1, max_hours + 1):
         for o in events:
             o.age_hours += 1
@@ -89,7 +99,7 @@ def cadence_test(p: oracle.Params) -> list[dict]:
                 if k in (1, 3, 5, 10):
                     rows.append({"alpha_mode": mode, "cadence": label, "evaluations": k, "H": round(h, 4),
                                  "T": round(ev.overall, 4), "level": ev.final_level})
-    # alternating 1 s and 23 h gaps
+    # irregular: alternating 1 s and 23 h gaps
     for mode in ("time_aware", "fixed_alpha"):
         q = oracle.Params(**{**p.as_dict(), "time_aware": mode == "time_aware", "gates": False,
                              "onboarding_gate": False})
@@ -134,7 +144,7 @@ def run(outdir: Path, redteam_dir: Path | None = None) -> dict:
         add("weight_policy", name, oracle.Params(**{**base.as_dict(), "w_identity": w[0], "w_behavioral": w[1],
                                                     "w_contextual": w[2], "w_historical": w[3]}))
     write_csv(outdir / "sensitivity.csv", rows)
-    # FULL_ACCESS threshold only
+    # threshold trade-off curve (FULL_ACCESS threshold only)
     curve = []
     for th in range(70, 96, 1):
         m = _metrics(sc, oracle.Params(**{**base.as_dict(), "th_full": th}))

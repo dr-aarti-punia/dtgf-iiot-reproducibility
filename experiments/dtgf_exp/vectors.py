@@ -1,8 +1,14 @@
-"""Test vectors written out from the paper's equations and evaluated by this script.
+"""
+R2.14 independently calculated test vectors.
 
-'hand' is the equation with the numbers filled in. Its value is compared with the
-reference model, with the trust-service functions if they can be imported, and, for
-vectors with a 'live' entry, with the running system.
+Each vector carries a HAND expression (`hand`) written from the paper equations
+with the numbers filled in, e.g. "100 - 10*exp(-0.05*2)". The expected value is
+that expression, evaluated with Python's math only. It is then compared with
+  (a) the reference model (oracle.py),
+  (b) the trust-service's own functions (offline, if the service code is importable),
+  (c) the RUNNING system (live: real entity, events through Kafka, value read from
+      trust_scores) for the vectors marked live=True.
+A colleague can re-check any row with a calculator: vectors.csv lists the expression.
 """
 from __future__ import annotations
 
@@ -34,7 +40,7 @@ def build() -> list[dict]:
 
     today = date(2026, 12, 21)
     ent = lambda **k: oracle.Entity(**k)  # noqa: E731
-    # identity
+    # ─── identity ──────────────────────────────────────────────────
     for vid, desc, kw, hand in [
         ("V-I1", "all identity evidence valid", {}, "30+20+25+15+10"),
         ("V-I2", "MFA not enabled", {"mfa": False}, "30+0+25+15+10"),
@@ -50,7 +56,7 @@ def build() -> list[dict]:
         add(vid, "identity", desc, hand,
             (lambda kw=kw: oracle.identity_score(ent(**kw), today)[0]),
             live={"identity": kw_to_live(kw)} if vid != "V-I7" else None)
-    # behavioral
+    # ─── behavioral ────────────────────────────────────────────────
     for vid, desc, evs, hand in [
         ("V-B1", "one failed login now", [("LOGIN_FAILURE", 0)], "100-10"),
         ("V-B2", "one failed login 2 days ago", [("LOGIN_FAILURE", 48)], f"100-10*{E}(-0.05*2)"),
@@ -67,7 +73,7 @@ def build() -> list[dict]:
             (lambda evs=evs: oracle.behavioral_score([oracle.Event(t, age_hours=a) for t, a in evs], P)[0]),
             live={"events": [{"event_type": t, "trust_dimension": "BEHAVIORAL", "age_hours": a} for t, a in evs]},
             svc=("behavioral", evs))
-    # contextual
+    # ─── contextual ────────────────────────────────────────────────
     f = ent(org_countries=("India",), certificate_id="CERT-X")
     for vid, desc, ctx, hand in [
         ("V-C1", "unregistered device", {"device_id": "OTHER", "is_vpn": True, "location": "Pune, India",
@@ -99,7 +105,17 @@ def build() -> list[dict]:
                                                           "location": "Pune, India",
                                                           "request_time": "2026-12-21T10:00:00+05:30"}},
                          {"event_type": "LOGIN_SUCCESS", "trust_dimension": "BEHAVIORAL", "age_hours": 0}]})
-    # historical
+    add("V-C7", "contextual", "request with all four anomalies (recorded impact -20) 4 days old, evaluated by a later "
+        "non-contextual event: every anomaly persists", f"100-85*{E}(-0.05*4)",
+        lambda: oracle.contextual_score([oracle.Event("LOCATION_ANOMALY", "CONTEXTUAL", -20, "VPN", 96, {
+            "device_id": "OTHER", "is_vpn": False, "location": "Lagos, Nigeria",
+            "request_time": "2026-12-21T23:30:00+05:30"})], None, f, P)[0],
+        live={"events": [{"event_type": "LOCATION_ANOMALY", "trust_dimension": "CONTEXTUAL", "trust_impact": -20,
+                          "age_hours": 96, "event_data": {"device_id": "OTHER", "is_vpn": False,
+                                                          "location": "Lagos, Nigeria",
+                                                          "request_time": "2026-12-21T23:30:00+05:30"}},
+                         {"event_type": "LOGIN_SUCCESS", "trust_dimension": "BEHAVIORAL", "age_hours": 0}]})
+    # ─── historical ────────────────────────────────────────────────
     add("V-H1", "historical", "alpha_k at the reference cadence (24 h)", "1-(1-0.85)**(24/24)",
         lambda: oracle.alpha_k(24, P), svc=("alpha", 24))
     add("V-H2", "historical", "alpha_k after 1 minute", "1-(1-0.85)**((1/60)/24)",
@@ -110,7 +126,7 @@ def build() -> list[dict]:
     add("V-H5", "historical", "three evaluations 1 min apart move H from 50 toward T=90 by",
         "(90-50)*(1-((1-0.85)**((1/60)/24))**3)",
         lambda: (90 - 50) * (1 - (1 - oracle.alpha_k(1 / 60, P)) ** 3))
-    # aggregate + thresholds
+    # ─── aggregate + thresholds ────────────────────────────────────
     add("V-T1", "aggregate", "weighted sum I=100,B=90,C=70,H=80", "0.20*100+0.35*90+0.25*70+0.20*80",
         lambda: 0.20 * 100 + 0.35 * 90 + 0.25 * 70 + 0.20 * 80)
     for t, lvl in [(80.0, "FULL_ACCESS"), (79.99, "LIMITED_ACCESS"), (60.0, "LIMITED_ACCESS"),
@@ -119,7 +135,7 @@ def build() -> list[dict]:
                    (9.99, "IMMEDIATE_REVOCATION")]:
         add(f"V-L{t}", "threshold", f"T = {t} -> {lvl}", lvl, (lambda t=t: oracle.ladder(t, P)),
             svc=("ladder", t), kind="level")
-    # gates
+    # ─── gates ─────────────────────────────────────────────────────
     gcases = [
         ("V-G3", "org inactive -> TEMPORARY_REVOCATION", {"org_active": False}, [], "TEMPORARY_REVOCATION"),
         ("V-G4", "contract expired -> ENHANCED_MONITORING", {"contract_expiry": today - timedelta(days=1)}, [],
@@ -173,6 +189,7 @@ def kw_to_live(kw: dict) -> dict:
     return out
 
 
+# ─── offline comparison with the trust-service's own functions ─────
 def _service_value(v: dict):
     """Run the trust-service implementation for this vector, if importable."""
     src = os.environ.get("EXP_TRUST_SRC", str(Path(__file__).resolve().parents[2] / "services" / "trust-service"))
@@ -182,7 +199,7 @@ def _service_value(v: dict):
         from app.modules import behavioral_trust as bt, gates as gt, historical_trust as ht  # noqa
         from app.modules.contextual_trust import ContextualTrustModule
         from app.models import AuthorizationLevel  # noqa
-    except Exception as e:
+    except Exception as e:  # service code not available in this environment
         return ("unavailable", str(e)[:120])
     s = v["svc"]
     if s is None:
@@ -240,6 +257,7 @@ def run_offline() -> list[dict]:
     return rows
 
 
+# ─── live vectors on the running system ───────────────────────────
 async def run_live(infra, pop) -> list[dict]:
     out = []
     for v in build():

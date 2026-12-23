@@ -1,0 +1,91 @@
+level,rep,container,cpu_pct,mem_bytes,error
+1,1,trust,2.8025948103792415,164425728,
+1,1,governance,1.9927254608868956,103428096,
+1,1,postgresql,0.07372627372627372,541093888,
+1,1,kafka,0.6204386839481556,977833984,
+1,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+1,2,trust,4.1290064902646035,164458496,
+1,2,governance,2.086913086913087,104845312,
+1,2,postgresql,0.08713858424725823,539955200,
+1,2,kafka,0.6504513540621866,977985536,
+1,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+1,3,trust,4.128240512567768,164478976,
+1,3,governance,2.1407703851925963,105357312,
+1,3,postgresql,0.10994502748625688,541495296,
+1,3,kafka,0.502248875562219,978165760,
+1,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+2,1,trust,1.3807289066400399,164499456,
+2,1,governance,2.52624750499002,105693184,
+2,1,postgresql,0.2974,555565056,
+2,1,kafka,0.45867066466766615,978780160,
+2,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+2,2,trust,1.490054972513743,164126720,
+2,2,governance,2.015584415584416,107778048,
+2,2,postgresql,2.2087824351297405,565731328,
+2,2,kafka,0.4123752495009981,979152896,
+2,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+2,3,trust,1.4564564564564564,165490688,
+2,3,governance,1.9886170743884175,108744704,
+2,3,postgresql,0.5076923076923078,568774656,
+2,3,kafka,97.34407960199005,1049235456,
+2,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+5,1,trust,6.2989010989011,166236160,
+5,1,governance,2.234345445495271,107601920,
+5,1,postgresql,0.9816,585043968,
+5,1,kafka,0.46420369445831255,980267008,
+5,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+5,2,trust,4.71544227886057,168529920,
+5,2,governance,2.210494752623688,109596672,
+5,2,postgresql,1.3812719078617928,601067520,
+5,2,kafka,0.42384039900249376,980967424,
+5,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+5,3,trust,5.67032967032967,169873408,
+5,3,governance,2.542586120818772,108797952,
+5,3,postgresql,0.08562874251497006,587108352,
+5,3,kafka,0.471807711567351,981688320,
+5,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+10,1,trust,4.681518481518481,173084672,
+10,1,governance,2.1194597298649325,109821952,
+10,1,postgresql,0.16904761904761903,619229184,
+10,1,kafka,0.3748125937031484,983638016,
+10,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+10,2,trust,8.428115653040878,179027968,
+10,2,governance,2.544755244755245,108519424,
+10,2,postgresql,0.16506986027944112,645730304,
+10,2,kafka,0.49790209790209794,984891392,
+10,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+10,3,trust,1.3916251246261215,179638272,
+10,3,governance,2.1157,110043136,
+10,3,postgresql,1.009090909090909,676548608,
+10,3,kafka,0.38800599700149924,985976832,
+10,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+20,1,trust,25.085614385614385,185516032,
+20,1,governance,50.031968031968034,110551040,
+20,1,postgresql,29.211776447105787,766447616,
+20,1,kafka,0.43142144638403984,989159424,
+20,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+20,2,trust,21.58098098098098,190631936,
+20,2,governance,46.48937437934459,109527040,
+20,2,postgresql,33.70992518703242,773681152,
+20,2,kafka,0.8115230460921843,992378880,
+20,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+20,3,trust,24.723538230884557,201584640,
+20,3,governance,62.54738415545591,109699072,
+20,3,postgresql,26.067265469061873,769843200,
+20,3,kafka,0.43850374064837905,995491840,
+20,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+40,1,trust,29.08384192096048,201560064,
+40,1,governance,55.66660039761431,114593792,
+40,1,postgresql,0.1921,801816576,
+40,1,kafka,0.45314685314685316,997711872,
+40,1,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+40,2,trust,27.857128614157528,203976704,
+40,2,governance,53.242799597180266,108560384,
+40,2,postgresql,15.162688064192578,813031424,
+40,2,kafka,0.5477522477522477,999292928,
+40,2,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"
+40,3,trust,42.63881940970485,209207296,
+40,3,governance,1.8735632183908044,112279552,
+40,3,postgresql,0.22278860569715145,836874240,
+40,3,kafka,0.37879999999999997,1001385984,
+40,3,ledger,,,"404 Client Error for http+docker://localhost/v1.57/containers/none/json: Not Found (""No such container: none"")"

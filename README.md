@@ -7,8 +7,9 @@ Experiment code, configuration and result traces for the paper "Data-Driven Dyna
 - `experiments/`: the experiment runner. `run.py` is the entry point, `calibration_policies.json` holds the weight configurations of Table 7.
 - `docker-compose.experiments.yml`: runner container and experiment settings, used on top of the system's own `docker-compose.yml`.
 - `.env.example`: variables to set before a run.
-- `results/run_final2/`: configuration, traces and `REPORT.md` of the main run.
-- `results/lifecycle_repetitions/`: the three lifecycle runs behind Table 14a.
+- `results/run_final3/`: configuration, traces and `REPORT.md` of the main run. This is the run the paper reports.
+- `results/run_final2/`: the earlier complete run, kept for comparison. See "What changed in run_final3" below.
+- `results/lifecycle_repetitions/`: the three lifecycle runs of the earlier build behind the 7-of-9 L1 history.
 - `analysis/table15/`: script and output for Table 15.
 - `ENVIRONMENT.md`: test machine and software versions (Table 10a).
 
@@ -19,14 +20,14 @@ This needs Python 3.11 only. It recomputes the baselines, the sensitivity analys
 ```bash
 python3.11 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r experiments/requirements.txt
-cp -r results/run_final2 results/check
+cp -r results/run_final3 results/check
 python experiments/run.py baselines   --results results --run check
 python experiments/run.py calibration --results results --run check
 python experiments/run.py report      --results results --run check
 python analysis/table15/table15_recalc.py experiments table15_check.json
 ```
 
-The `weight_policy` rows of `sensitivity.csv` will differ from the stored ones, see the notes below.
+For `run_final3` the recomputed `results/check/calibration/sensitivity.csv` is identical to the stored one, including the `weight_policy` rows. (For the earlier `run_final2` the `weight_policy` rows were computed with an earlier weight file and differ from Table 7; see the notes below.)
 
 ## Running the experiments
 
@@ -38,7 +39,7 @@ The `weight_policy` rows of `sensitivity.csv` will differ from the stored ones, 
    docker compose -f docker-compose.yml -f docker-compose.experiments.yml up -d --build postgresql redis zookeeper kafka keycloak trust-service policy-service governance-engine audit-service blockchain-connector api-gateway
    docker compose -f docker-compose.yml -f docker-compose.experiments.yml --profile experiments build exp-runner
    ```
-3. Run the preflight. All lines must say `[OK]`. On a new database, restart `trust-service` and `governance-engine` after the migrations and run it again.
+3. Run the preflight. All lines must say `[OK]`. On a new database, restart `trust-service` and `governance-engine` after the migrations and run it again. The preflight applies and checks the contextual-penalty migration (`003`) used by run_final3.
    ```
    docker compose -f docker-compose.yml -f docker-compose.experiments.yml --profile experiments run --rm exp-runner preflight --apply-migrations --run run1
    ```
@@ -56,15 +57,26 @@ With Fabric, as in the paper:
 
 ## Settings of the main run
 
-Seed 20261220. 18 scenarios with 10 repetitions each (180 trials, a new entity for every trial). Load levels 1, 2, 5, 10, 20 and 40, 3 repetitions of 30 s. Faults: 3 repetitions, 20 s outage. The cooldown after a temporary revocation was 2 min instead of the default 60 min. Test entities were enrolled 73 h in the past to pass the 72 h onboarding window. The full configuration and the MD5 sums of the measured service files are in `results/run_final2/manifest.json`.
+Seed 20261220. 18 scenarios with 10 repetitions each (180 trials, a new entity for every trial). Load levels 1, 2, 5, 10, 20 and 40, 3 repetitions of 30 s. Faults: 3 repetitions, 20 s outage. The lifecycle tests were run with 9 repetitions. The cooldown after a temporary revocation was 2 min instead of the default 60 min. Test entities were enrolled 73 h in the past to pass the 72 h onboarding window. The full configuration and the MD5 sums of the measured service files are in `results/run_final3/manifest.json`.
+
+## What changed in run_final3
+
+`run_final3` is the single build behind every number the paper reports. It differs from the earlier `run_final2` in two ways:
+
+- **Contextual penalties persist (Eq. 9).** In `run_final2` only the recorded impact of a contextual event was kept after the event's own evaluation. An anomaly found in a request therefore stopped counting in later evaluations, which briefly returned one attack scenario (ATK_COMPOUND) to FULL_ACCESS for about one second. The rule was corrected so that every anomaly found in a request is stored with the event and keeps counting, with the decay of Eq. 9, in all later evaluations. The recovery time in the sensitivity analysis (Table 14d) and Table 15 is now measured from the full penalty at the time of the event. The attack levels in the closed-loop test did not change.
+- **Token signature verification is part of the measured build.** `run_final2` was measured before signature verification was added, so its load and fault tests did not include it; in `run_final3` every token signature is verified during the whole suite.
+
+The complete suite (preflight, vectors, closed loop, lifecycle, baselines, calibration, load, faults, report) was rerun on this one build. The code did not change during the run (the service-file MD5 sums in `manifest.json` match before and after). All results are reported, including the ones that are worse than `run_final2` (for example the Kafka-outage window).
 
 ## Notes on the results
 
-- Lifecycle test L1 passed 7 of 9 times: 1/3 in the main run and 3/3 in each of two repetitions on the same build. The lifecycle files in `results/run_final2/` come from the last repetition. Only the summary of the main run was kept (`results/lifecycle_repetitions/1_main_run/`). We have not found the cause of the two failures.
-- The `weight_policy` rows in `results/run_final2/calibration/sensitivity.csv` were computed with an earlier weight file (`calibration_policies_as_run.json`), which differs from Table 7. Table 15 comes from `analysis/table15/`.
-- The measured build also accepted tokens with an invalid signature. Token verification was added after the run, and `config.py`, `preflight.py` and `docker-compose.experiments.yml` are the versions after that change. All tokens used in the run were valid. Load and fault tests were not repeated.
+- Lifecycle test L1 (automatic return to READ_ONLY) passed in all 9 of 9 repetitions of `run_final3`. On the earlier build it had passed in 7 of 9 repetitions; the cause of those two failures was not established, so the test should be repeated further. The earlier build's repetitions are kept in `results/lifecycle_repetitions/` and `results/run_final2/lifecycle/`, so the 7-of-9 history stays visible. L2, L3 and L4 passed 9 of 9 on both builds.
+- The `weight_policy` rows in `results/run_final3/calibration/sensitivity.csv` match the four configurations of Table 7 and are reproduced exactly by the recompute above. (In `results/run_final2/` these rows were computed with an earlier weight file, `calibration_policies_as_run.json`, which differs from Table 7.) Table 15 comes from `analysis/table15/`.
+- All tokens used in the run were valid. In a separate check, six kinds of invalid token that an earlier build had accepted were refused with HTTP 401. The signature-verification code in this build is identical, by MD5, to the code tested in that check.
 - Gate G9 was added after a first run missed two attack scenarios, and was tested on the same scenarios. There is no independent red-team set.
-- Values the paper takes from earlier builds are not included here.
+- Known side effect of the corrected rule: repeated events with the same contextual anomaly add up, as Eq. 9 says. An entity that legitimately sends many events outside business hours would lose contextual trust quickly. No scenario tests this; it is noted in the paper's limitations.
+- Some values the paper takes from earlier builds are not repeated here and are not in `run_final3`: the dedicated ledger test (50/50), the tamper test, the 26,516-decision ledger throughput run, and the runs made before gate G9 and before the fail-safe mechanism. These are marked in the paper as separate tests or earlier builds.
+- `results/run_final2/` is kept as the earlier complete run for comparison and for the L1 history. The paper's numbers come from `run_final3`.
 - Comments and docstrings were shortened, and passwords and local paths removed, before publication. The code itself is otherwise the code used for the paper.
 
 All data are synthetic. Entity ids are random UUIDs, and the IP addresses in the scenarios are made up.

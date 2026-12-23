@@ -1,4 +1,5 @@
-"""Write REPORT.md from the files of a run directory."""
+"""Builds paper-ready tables (Markdown) from a run directory. Only reads files
+written by the other steps; prints 'not run' where a step is missing."""
 from __future__ import annotations
 
 import csv
@@ -19,7 +20,7 @@ def _csv(p: Path):
 
 def f(x, d=2):
     if x in (None, "", "None"):
-        return "-"
+        return "–"
     try:
         return f"{float(x):.{d}f}"
     except (TypeError, ValueError):
@@ -27,12 +28,12 @@ def f(x, d=2):
 
 
 def pct(x):
-    return "-" if x in (None, "", "None") else f"{100 * float(x):.1f}%"
+    return "–" if x in (None, "", "None") else f"{100 * float(x):.1f}%"
 
 
 def wil(w):
     if not w or w.get("p") is None:
-        return "-"
+        return "–"
     return f"{w['k']}/{w['n']} = {100 * w['p']:.1f}% [{100 * w['ci95_low']:.1f}, {100 * w['ci95_high']:.1f}]"
 
 
@@ -43,14 +44,14 @@ def table(head, rows):
 
 
 def build(run: Path) -> Path:
-    L = [f"# DTGF-IIoT experiments: results of `{run.name}`", "",
-         "Measured on the running system with `experiments/run.py` "
-         "(tables marked *model-level* use the reference model). "
-         "Raw files are in this run directory.", ""]
+    L = [f"# DTGF-IIoT revision experiments — results of `{run.name}`", "",
+         "Every number below was measured from the running system by `experiments/run.py` "
+         "(or, where marked *model-level*, computed with the reference model on the same scenarios). "
+         "Nothing is hardcoded. Raw files are in this run directory.", ""]
     m = _j(run / "closed_loop" / "manifest.json") or _j(run / "manifest.json")
     if m:
         dh = m.get("docker_host")
-        L += ["## Test environment", "",
+        L += ["## Test environment (R1.11, R2.13)", "",
               f"* Created: {m.get('created_at')}",
               f"* Docker host: {json.dumps(dh) if isinstance(dh, dict) else dh}",
               f"* PostgreSQL: {m.get('postgresql')}",
@@ -66,14 +67,14 @@ def build(run: Path) -> Path:
                          for k, v in m["containers"].items()]), ""]
 
     vo, vl = _csv(run / "vectors" / "vectors_offline.csv"), _csv(run / "vectors" / "vectors_live.csv")
-    L += ["## Independently calculated test vectors", ""]
+    L += ["## Independently calculated test vectors (R2.14)", ""]
     if vo:
         ok = sum(1 for r in vo if r["oracle_ok"] == "True" and r["service_ok"] in ("True", ""))
-        L += [f"Offline: {ok}/{len(vo)} vectors agree (written-out expression = reference model = trust-service function)."]
+        L += [f"Offline: {ok}/{len(vo)} vectors agree (hand expression = reference model = trust-service function)."]
     if vl:
         ok = sum(1 for r in vl if r["live_ok"] == "True")
         L += [f"Live (real entity, evidence through Kafka, value read from trust_scores): {ok}/{len(vl)} agree.", "",
-              table(["vector", "dimension", "written-out expression", "expected", "live"],
+              table(["vector", "dimension", "hand expression", "expected", "live"],
                     [[r["id"], r["dimension"], f"`{r['hand_expression']}`", f(r["expected"], 3), f(r["live_value"], 2)]
                      for r in vl])]
     if not vo and not vl:
@@ -82,7 +83,7 @@ def build(run: Path) -> Path:
 
     cl = run / "closed_loop"
     ps = _csv(cl / "per_scenario.csv")
-    L += ["## Closed loop: evidence -> trust -> governance -> PEP -> ledger", ""]
+    L += ["## Closed loop: evidence -> trust -> governance -> PEP -> ledger (R2.3, R1.2)", ""]
     if ps:
         L += [table(["scenario", "label", "n", "final T (mean [95% CI])", "enforced levels", "restricted",
                      "events pub/ingested/evaluated", "event->decision p95 ms", "event->PEP mean / p95 ms"],
@@ -106,7 +107,7 @@ def build(run: Path) -> Path:
                   f"[{f(d['ci95_low'], 0)}, {f(d['ci95_high'], 0)}], p50 {f(d['p50'], 0)}, p95 {f(d['p95'], 0)} ms "
                   f"(n={d['n']}).", ""]
         c = _j(cl / "consistency.json") or {}
-        L += ["### Enforcement consistency, reported separately from scoring accuracy", "",
+        L += ["### Enforcement consistency, reported separately from scoring accuracy (R1.3)", "",
               table(["check", "result [95% CI]"], [
                   ["computed level == enforced level (active_authorizations)", wil(c.get("computed_eq_enforced"))],
                   ["PEP answer (re-authenticated token) == enforced level", wil(c.get("pep_new_token_matches_enforced"))],
@@ -123,14 +124,14 @@ def build(run: Path) -> Path:
                   f"p95 {f(lg['anchor_observed_ms']['p95'], 0)} ms (poll 50 ms). {lg['note']}", ""]
         ct = _csv(cl / "contingency.csv")
         if ct:
-            L += ["### Entity-scenario contingency table (one fresh entity per trial)", "",
+            L += ["### Entity–scenario contingency table (one fresh entity per trial)", "",
                   table(["scenario", "entity type", "organization", "trials = entities"],
                         [[r["scenario"], r["entity_type"], r["org"], r["trials"]] for r in ct]), ""]
     else:
         L += ["not run", ""]
 
     lc = _j(run / "lifecycle" / "lifecycle_summary.json")
-    L += ["## Lifecycle: revocation, recovery, repeated and concurrent requests", ""]
+    L += ["## Lifecycle: revocation, recovery, repeated and concurrent requests (R1.3, R2.12)", ""]
     if lc:
         L += [table(["test", "passed", "event->revocation p50 ms", "fix->recovery mean ms", "cooldown configured s"],
                     [[k, f"{v['passed']}/{v['runs']}", f(v["event_to_revocation_ms"]["p50"], 0),
@@ -139,7 +140,7 @@ def build(run: Path) -> Path:
         L += ["not run", ""]
 
     bc = _csv(run / "baselines" / "comparison.csv")
-    L += ["## Baselines on the same workload", ""]
+    L += ["## Baselines on the same workload (R1.10, R2.4)", ""]
     if bc:
         ag = _j(run / "baselines" / "model_vs_live_agreement.json") or {}
         L += [f"Reference model vs. live enforced level: {wil(ag.get('dtgf_model_equals_live_enforced'))}.", "",
@@ -152,10 +153,10 @@ def build(run: Path) -> Path:
         L += ["not run", ""]
 
     sv = _csv(run / "calibration" / "sensitivity.csv")
-    L += ["## Parameter sensitivity (*model-level*)", ""]
+    L += ["## Parameter sensitivity (R1.10, R2.15) — *model-level*", ""]
     if sv:
         L += [table(["factor", "value", "precision", "recall", "FPR", "false restr.", "missed restr.",
-                     "flips vs deployed", "mean recovery h"],
+                     "flips vs deployed", "mean score recovery h (restricted attacks)"],
                     [[r["factor"], r["value"], f(r["precision"], 3), f(r["recall"], 3), f(r["fpr"], 3),
                       r["false_restrictions"], r["missed_restrictions"], r["authorization_flips_vs_deployed"],
                       f(r["mean_recovery_hours"], 1)] for r in sv]), ""]
@@ -168,7 +169,7 @@ def build(run: Path) -> Path:
         L += ["not run", ""]
 
     ls = _j(run / "load" / "load_summary.json")
-    L += ["## Increasing load and stage breakdown", ""]
+    L += ["## Increasing load and stage breakdown (R2.13, R1.11)", ""]
     if ls:
         rows = []
         for n, v in ls["levels"].items():
@@ -195,7 +196,7 @@ def build(run: Path) -> Path:
         L += ["not run", ""]
 
     fs = _j(run / "faults" / "faults_summary.json")
-    L += ["## Fault injection", ""]
+    L += ["## Fault injection (R1.8)", ""]
     if fs:
         L += [table(["fault", "runs recovered", "recovery ms mean [95% CI]", "access kept after attack ms (mean)",
                      "stale unsafe probes", "unavailable probes", "missed events", "inconsistent at end",

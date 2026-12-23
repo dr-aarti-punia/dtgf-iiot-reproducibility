@@ -1,15 +1,27 @@
-"""Reference model, written from the paper's equations without using the service code.
+"""
+Reference model of DTGF-IIoT written from the (revised) paper equations, NOT by
+importing the trust-service code. It is used to
 
+  * compute the expected values of the test vectors (R2.14),
+  * check every live evaluation of the closed loop (scoring accuracy, reported
+    separately from enforcement consistency, R1.3),
+  * run the offline calibration / sensitivity sweeps (R1.10, R2.15) and the
+    weighted-only ablation baseline.
+
+Equations (paper numbering may differ after revision; parameters are inputs):
   T_I = 30*cert_valid + 20*mfa + 25*contract_active + 15*org_active + 10*cred_fresh
-  T_B = clamp(100 - sum_i P(type_i) * exp(-lambda * age_i)),  age_i <= W (days)
-  T_C = clamp(100 - request_penalty - sum_j |impact_j| * exp(-lambda * age_j))
+  T_B = clamp(100 - sum_i P(type_i) * exp(-lambda * age_i_days)),  age_i <= W
+  T_C = clamp(100 - request_penalty - sum_j |impact_j| * exp(-lambda * age_j_days)),
+        j = stored CONTEXTUAL events with impact < 0 (the trigger event itself excluded
+        when its live request parameters are evaluated instead)
   T_k = w_I T_I + w_B T_B + w_C T_C + w_H H_(k-1)
   H_k = a_k T_k + (1 - a_k) H_(k-1),  a_k = 1 - (1 - alpha)^(dt_k / dt_ref)
-  level = most restrictive of the threshold level and the gate caps
+  level = threshold ladder(T_k); final = most restrictive(level, gate caps G2..G8)
 
-In T_C, j runs over stored contextual events with negative impact; the trigger event
-is left out when its request parameters are evaluated directly. Office hours are
-read in the UTC offset of request_time. Positive events do not raise any score.
+Known interpretation choices (mirrors the spec text, documented in README):
+  * office hours 06:00-22:00 are read in the offset carried by request_time
+    (send an explicit request_time with a timezone to get deterministic results);
+  * positive events (LOGIN_SUCCESS, MFA_SUCCESS, ...) do not raise any dimension.
 """
 from __future__ import annotations
 
@@ -90,7 +102,7 @@ class Event:
     impact: float = 0.0
     source: str = "SIEM"
     age_hours: float = 0.0
-    context: Optional[dict] = None     # live request parameters (only for the trigger event)
+    context: Optional[dict] = None     # request attributes of a contextual event
 
 
 @dataclass
@@ -174,11 +186,19 @@ def request_penalty(ctx: Optional[dict], e: Entity, p: Params) -> tuple[float, l
 
 
 def contextual_score(events: list[Event], trigger: Optional[Event], e: Entity, p: Params) -> tuple[float, dict]:
-    stored = [x for x in events if x.dimension == "CONTEXTUAL" and x.impact < 0
-              and not (trigger is not None and x is trigger and trigger.context)]
-    s_stored = _decayed([(x.impact, x.age_hours / 24.0) for x in stored], p)
-    rp, why = request_penalty(trigger.context if (trigger and trigger.dimension == "CONTEXTUAL") else None, e, p)
-    return max(0.0, min(100.0, 100.0 - rp - s_stored)), {"request": rp, "request_why": why, "stored": s_stored}
+    """Eq. 9: every contextual event in the window counts with all anomalies it revealed
+    (or its recorded impact, if larger), decayed by age; the trigger is no special case."""
+    unscaled = Params(**{**p.as_dict(), "penalty_scale": 1.0})   # _decayed applies the scale
+    pens, why = [], []
+    for x in events:
+        if x.dimension != "CONTEXTUAL":
+            continue
+        rp, w = request_penalty(x.context, e, unscaled)
+        pens.append((max(rp, -x.impact, 0.0), x.age_hours / 24.0))
+        if x is trigger:
+            why = w
+    s = _decayed(pens, p)
+    return max(0.0, min(100.0, 100.0 - s)), {"request_why": why, "stored": s}
 
 
 def gates(score_level: str, e: Entity, events: list[Event], today: date, p: Params) -> list[dict]:

@@ -1,8 +1,16 @@
-"""One closed-loop trial.
+"""
+One closed-loop trial: publish a scenario's evidence to Kafka and follow it
+through every stage of the loop, using only what the running system writes:
 
-Publishes the evidence of a scenario and follows it through the timestamps the
-services write (trust_events, trust_scores, trust_outbox, governance_decisions)
-while probing the PEP. A stage not seen within the timeout is stored as None.
+  publish (runner clock) -> trust_events.recorded_at (ingest)
+  -> trust_scores.calculated_at (evaluation, trigger_event_id = event)
+  -> trust_outbox.created_at / sent_at (hand-off)
+  -> governance_processed_events.processed_at, governance_decisions.decided_at
+  -> PEP refuses / allows (runner probes the real PEP continuously)
+  -> governance_decisions.blockchain_status leaves PENDING (ledger anchoring)
+
+Nothing is estimated: a stage that is not observed within the timeout is
+recorded as missing (None) and counted as such.
 """
 from __future__ import annotations
 
@@ -107,7 +115,8 @@ async def wait_settled(infra: Infra, eid, event_ids: list[str], timeout_s: float
 
 
 class LedgerWatcher:
-    """Polls the anchoring status of the entity's decisions while the trial runs."""
+    """Polls the anchoring status of the entity's decisions DURING the trial, so the
+    observed anchoring time is not delayed by the end-of-trial bookkeeping."""
 
     def __init__(self, infra: Infra, eid, interval: float = 0.05):
         self.infra, self.eid, self.interval = infra, eid, interval
@@ -157,7 +166,7 @@ async def wait_ledger(infra: Infra, decision_ids: list, timeout_s: float) -> dic
     return seen
 
 
-# scoring accuracy
+# ─── independent re-computation of every evaluation (scoring accuracy) ──
 ATTR_SQL = """SELECT e.entity_type, e.mfa_enabled, e.certificate_id, e.certificate_expiry, e.contract_start,
                   e.contract_expiry, e.updated_at, e.created_at, e.is_blocked, e.block_type,
                   COALESCE(e.onboarded_at, e.created_at) onboarded_at, o.is_active org_active, o.metadata
@@ -169,8 +178,9 @@ async def _attr_snapshot(infra: Infra, eid) -> dict:
 
 
 async def oracle_replay(infra: Infra, eid, before: Optional[dict] = None, changes: Optional[list] = None) -> list[dict]:
-    """Recompute every evaluation with the reference model, using the identity
-    attributes that were valid at that time."""
+    """Recompute every evaluation of the entity with the reference model. Identity
+    attributes are taken as they were at the time of each evaluation (snapshots
+    taken by the runner before/after each attribute change)."""
     current = await _attr_snapshot(infra, eid)
     history = [(None, before or current)] + list(changes or [])
 
@@ -223,10 +233,10 @@ async def oracle_replay(infra: Infra, eid, before: Optional[dict] = None, change
                 data = _j.loads(data)
             ctx = dict(data)
             if "request_time" not in ctx:
-                ctx["request_time"] = now
+                ctx["request_time"] = x["recorded_at"]
             o = oracle.Event(x["event_type"], x["trust_dimension"], float(x["trust_impact"]), x["event_source"],
                              (now - x["occurred_at"]).total_seconds() / 3600,
-                             ctx if x["event_id"] == r["trigger_event_id"] else None)
+                             ctx if x["trust_dimension"] == "CONTEXTUAL" else None)
             if x["event_id"] == r["trigger_event_id"]:
                 trigger = o
             events.append(o)
@@ -257,7 +267,7 @@ async def oracle_replay(infra: Infra, eid, before: Optional[dict] = None, change
         rec["match_level"] = rec["svc"]["score_level"] == ev.score_level
         rec["match_gates"] = svc_g == orc_g
         out.append(rec)
-        # the oracle keeps its own history
+        # advance the oracle's own history chain (independent of the service's stored H)
         h = ev.h_next
         last_t = now
         if ev.overall >= p.th_limited:
@@ -310,7 +320,7 @@ async def run_trial(infra: Infra, pop, scenario: dict, rep: int, probe_interval:
     ids = [p["event_id"] for p in published]
     settled = await wait_settled(infra, eid, ids, CFG.trial_timeout_s)
     rec["settled"] = settled
-    # one more probe round
+    # give the PEP probe one more round after the last state change
     await asyncio.sleep(max(0.2, probe_interval * 3))
     await prober.stop()
 
@@ -340,7 +350,7 @@ async def run_trial(infra: Infra, pop, scenario: dict, rep: int, probe_interval:
     rec["is_blocked"] = ent["is_blocked"]
     rec["block_type"] = ent["block_type"]
 
-    # PEP answers for the old token and for a new one
+    # PEP after settling: old token (attacker's session) and a token minted now (re-authentication)
     final_old, _ = await prober.probe_once()
     if act and act["tokens_valid_after"]:
         # a token issued after tokens_valid_after (whole-second iat)
@@ -357,7 +367,7 @@ async def run_trial(infra: Infra, pop, scenario: dict, rep: int, probe_interval:
     revoked = rec["final_enforced_level"] in ("TEMPORARY_REVOCATION", "IMMEDIATE_REVOCATION")
     rec["consistent_computed_enforced"] = rec["final_computed_level"] == rec["final_enforced_level"]
     rec["consistent_pep_new_token"] = all(final_new[k] == exp[k] for k in PROBES)
-    # after a revocation the old token must be refused
+    # old token must be refused everywhere after a revocation; otherwise same as new token
     rec["consistent_pep_old_token"] = (all(final_old[k] is False for k in PROBES) if revoked
                                        else all(final_old[k] == exp[k] for k in PROBES))
 
@@ -373,7 +383,7 @@ async def run_trial(infra: Infra, pop, scenario: dict, rep: int, probe_interval:
     rec["probe_samples"] = len(prober.timeline)
     rec["probe_interval_ms"] = probe_interval * 1000
 
-    # ledger
+    # ledger anchoring of every decision taken in this trial
     if CFG.ledger_mode != "off":
         dids = [t["decision_id"] for t in traces if t.get("decision_id")]
         seen = await ledger.finish(dids, CFG.ledger_timeout_s)
@@ -385,7 +395,7 @@ async def run_trial(infra: Infra, pop, scenario: dict, rep: int, probe_interval:
                             "anchor_observed_ms": ms(t.get("decided_at"), at)})
         rec["ledger"] = led
 
-    # scoring accuracy
+    # scoring accuracy (independent oracle), reported separately from enforcement
     try:
         rep_rows = await oracle_replay(infra, eid, before=before, changes=changes)
         rec["oracle_rows"] = len(rep_rows)

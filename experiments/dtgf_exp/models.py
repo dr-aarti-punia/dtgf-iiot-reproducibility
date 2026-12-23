@@ -1,15 +1,25 @@
-"""Access-control models replayed on the same scenarios.
+"""
+Access-control models replayed on the SAME scenario workload (R1.10, R2.4).
 
-  DTGF                reference model with the deployed parameters
-  DTGF-weighted-only  gates off
-  DTGF-fixed-alpha    alpha fixed per evaluation
-  RBAC                static role permissions, ignores evidence
-  ABAC                attribute rules per request, no history
-  ABAC+lockout        ABAC plus lockout after 5 failed logins / MFA failures
-  ZT-risk             100 - sum of penalties, no gates, no history, same thresholds
+  DTGF (reference model)  oracle.py with the deployed parameters (also checked
+                          against the live run: agreement is reported)
+  DTGF-weighted-only      same, gates G2..G8 off (ablation, R1.6/R2.8)
+  DTGF-fixed-alpha        same, alpha fixed per evaluation (ablation, R2.15)
+  RBAC                    static role permissions; evidence is not consulted
+  ABAC                    per-request attribute rules (contract, certificate, org,
+                          MFA for privileged ops, registered device, VPN, country,
+                          office hours) re-evaluated on every request; no history
+  ABAC+lockout            ABAC plus the usual IAM account lockout
+                          (>= 5 failed logins / MFA failures in 15 min -> locked)
+  ZT-risk                 continuous zero-trust risk score without identity
+                          gates or history: 100 - sum of penalties of the last
+                          15 min (no decay), same threshold ladder
+The ledger is not on the decision path in DTGF, so "DTGF without blockchain"
+makes the same decisions by construction; its difference is latency/audit and is
+measured in the load test (LEDGER_MODE=off vs mock/fabric), not here.
 
-Each model returns the level of a request made right after the scenario. The ledger
-is not on the decision path, so DTGF without it would decide the same.
+Every model returns the access level a request made right after the scenario
+would get (the attacker keeps the context of its last request).
 """
 from __future__ import annotations
 
@@ -92,13 +102,12 @@ def simulate_dtgf(scen: dict, p: oracle.Params, warmup: int = 6, today: date | N
         events.append(o)
         e.qualifying_evaluations = qualifying
         ev = oracle.evaluate(e, events, h, max(last_dt, 1e-6), p, trigger=o, today=today)
-        o.context = None   # request penalty counts once
         h = ev.h_next
         qualifying += ev.overall >= p.th_limited
         last_dt = 0.3 / 3600
         lvl = ev.final_level
         trace.append((x["event_type"], round(ev.overall, 2), ev.final_level))
-    return {"baseline": baseline, "final": lvl, "trace": trace}
+    return {"baseline": baseline, "final": lvl, "trace": trace, "h": h}
 
 
 def simulate_rbac(scen: dict, **_) -> dict:
