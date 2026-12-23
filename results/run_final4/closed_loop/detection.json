@@ -1,0 +1,127 @@
+{
+  "all_enforced": {
+    "tp": 70,
+    "fp": 0,
+    "tn": 60,
+    "fn": 0,
+    "precision": 1.0,
+    "recall_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 1.0,
+    "recall_ci": {
+      "k": 70,
+      "n": 70,
+      "p": 1.0,
+      "ci95_low": 0.9479751251327163,
+      "ci95_high": 0.9999999999999999
+    },
+    "fpr_ci": {
+      "k": 0,
+      "n": 60,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.06017393047793289
+    }
+  },
+  "all_computed": {
+    "tp": 70,
+    "fp": 0,
+    "tn": 60,
+    "fn": 0,
+    "precision": 1.0,
+    "recall_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 1.0,
+    "recall_ci": {
+      "k": 70,
+      "n": 70,
+      "p": 1.0,
+      "ci95_low": 0.9479751251327163,
+      "ci95_high": 0.9999999999999999
+    },
+    "fpr_ci": {
+      "k": 0,
+      "n": 60,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.06017393047793289
+    }
+  },
+  "all_detection_delay_ms": {
+    "n": 70,
+    "mean": 1251.5981428571429,
+    "sd": 749.5028585492818,
+    "ci95_low": 1074.2243455125727,
+    "ci95_high": 1428.971940201713,
+    "p50": 964.5574999999999,
+    "p95": 2958.563,
+    "p99": 2997.47296,
+    "min": 225.266,
+    "max": 2998.3810000000003,
+    "p95_ci95_low": 2621.7609499999985,
+    "p95_ci95_high": 2997.065
+  },
+  "builtin_enforced": {
+    "tp": 70,
+    "fp": 0,
+    "tn": 60,
+    "fn": 0,
+    "precision": 1.0,
+    "recall_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 1.0,
+    "recall_ci": {
+      "k": 70,
+      "n": 70,
+      "p": 1.0,
+      "ci95_low": 0.9479751251327163,
+      "ci95_high": 0.9999999999999999
+    },
+    "fpr_ci": {
+      "k": 0,
+      "n": 60,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.06017393047793289
+    }
+  },
+  "builtin_computed": {
+    "tp": 70,
+    "fp": 0,
+    "tn": 60,
+    "fn": 0,
+    "precision": 1.0,
+    "recall_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 1.0,
+    "recall_ci": {
+      "k": 70,
+      "n": 70,
+      "p": 1.0,
+      "ci95_low": 0.9479751251327163,
+      "ci95_high": 0.9999999999999999
+    },
+    "fpr_ci": {
+      "k": 0,
+      "n": 60,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.06017393047793289
+    }
+  },
+  "builtin_detection_delay_ms": {
+    "n": 70,
+    "mean": 1251.5981428571429,
+    "sd": 749.5028585492818,
+    "ci95_low": 1074.2243455125727,
+    "ci95_high": 1428.971940201713,
+    "p50": 964.5574999999999,
+    "p95": 2958.563,
+    "p99": 2997.47296,
+    "min": 225.266,
+    "max": 2998.3810000000003,
+    "p95_ci95_low": 2621.7609499999985,
+    "p95_ci95_high": 2997.065
+  },
+  "definition": "detected = enforced level after the scenario is more restrictive than the entity's baseline level; delay = first PEP refusal observed by the runner minus publish time of the scenario's first event"
+}

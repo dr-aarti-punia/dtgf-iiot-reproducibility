@@ -1,0 +1,43 @@
+{
+  "trials": 180,
+  "dtgf_model_equals_live_enforced": {
+    "k": 180,
+    "n": 180,
+    "p": 1.0,
+    "ci95_low": 0.9791037501849418,
+    "ci95_high": 1.0
+  },
+  "disagreements": [],
+  "params": {
+    "w_identity": 0.2,
+    "w_behavioral": 0.35,
+    "w_contextual": 0.25,
+    "w_historical": 0.2,
+    "th_full": 80.0,
+    "th_limited": 60.0,
+    "th_read_only": 40.0,
+    "th_monitoring": 25.0,
+    "th_temp": 10.0,
+    "decay_lambda": 0.05,
+    "window_days": 30,
+    "alpha": 0.85,
+    "ref_hours": 24.0,
+    "time_aware": true,
+    "h0": 50.0,
+    "penalty_scale": 1.0,
+    "gates": true,
+    "onboarding_gate": true,
+    "onboard_min_evals": 5,
+    "onboard_min_hours": 72.0,
+    "cert_mandatory_types": [
+      "DEVICE",
+      "SERVICE"
+    ],
+    "cert_grace_days": 7,
+    "exfil_hours": 24.0,
+    "pattern_gate": true,
+    "burst_failures": 5,
+    "burst_minutes": 10.0,
+    "pattern_hours": 24.0
+  }
+}

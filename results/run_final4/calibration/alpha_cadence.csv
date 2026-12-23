@@ -1,0 +1,35 @@
+alpha_mode,cadence,evaluations,H,T,level
+time_aware,burst 1 s,1,40.0011,88.0,FULL_ACCESS
+time_aware,burst 1 s,3,40.0032,88.0004,FULL_ACCESS
+time_aware,burst 1 s,5,40.0053,88.0008,FULL_ACCESS
+time_aware,burst 1 s,10,40.0105,88.0019,FULL_ACCESS
+time_aware,every 1 min,1,40.0632,88.0,FULL_ACCESS
+time_aware,every 1 min,3,40.1894,88.0253,FULL_ACCESS
+time_aware,every 1 min,5,40.3153,88.0505,FULL_ACCESS
+time_aware,every 1 min,10,40.629,88.1133,FULL_ACCESS
+time_aware,hourly,1,43.6482,88.0,FULL_ACCESS
+time_aware,hourly,3,50.2925,89.4149,FULL_ACCESS
+time_aware,hourly,5,56.1534,90.663,FULL_ACCESS
+time_aware,hourly,10,67.958,93.1767,FULL_ACCESS
+time_aware,daily,1,80.8,88.0,FULL_ACCESS
+time_aware,daily,3,98.0339,98.7712,FULL_ACCESS
+time_aware,daily,5,99.7987,99.8742,FULL_ACCESS
+time_aware,daily,10,99.9993,99.9996,FULL_ACCESS
+fixed_alpha,burst 1 s,1,80.8,88.0,FULL_ACCESS
+fixed_alpha,burst 1 s,3,98.0339,98.7712,FULL_ACCESS
+fixed_alpha,burst 1 s,5,99.7987,99.8742,FULL_ACCESS
+fixed_alpha,burst 1 s,10,99.9993,99.9996,FULL_ACCESS
+fixed_alpha,every 1 min,1,80.8,88.0,FULL_ACCESS
+fixed_alpha,every 1 min,3,98.0339,98.7712,FULL_ACCESS
+fixed_alpha,every 1 min,5,99.7987,99.8742,FULL_ACCESS
+fixed_alpha,every 1 min,10,99.9993,99.9996,FULL_ACCESS
+fixed_alpha,hourly,1,80.8,88.0,FULL_ACCESS
+fixed_alpha,hourly,3,98.0339,98.7712,FULL_ACCESS
+fixed_alpha,hourly,5,99.7987,99.8742,FULL_ACCESS
+fixed_alpha,hourly,10,99.9993,99.9996,FULL_ACCESS
+fixed_alpha,daily,1,80.8,88.0,FULL_ACCESS
+fixed_alpha,daily,3,98.0339,98.7712,FULL_ACCESS
+fixed_alpha,daily,5,99.7987,99.8742,FULL_ACCESS
+fixed_alpha,daily,10,99.9993,99.9996,FULL_ACCESS
+time_aware,irregular 1 s / 23 h x3,6,97.8464,98.6943,FULL_ACCESS
+fixed_alpha,irregular 1 s / 23 h x3,6,99.9356,99.9597,FULL_ACCESS

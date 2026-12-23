@@ -38,13 +38,20 @@ def _metrics(sc: list[dict], p: oracle.Params, ref: dict | None = None) -> dict:
     tn = sum(1 for k, r in res.items() if lab[k] == "benign" and rank(r["final"]) <= rank(r["baseline"]))
     c = stats.classification(tp, fp, tn, fn)
     flips = sum(1 for k in res if ref and res[k]["final"] != ref[k]["final"]) if ref else 0
-    # audit fix B2: only attacks that were restricted in this setting (benign zeros are no recovery)
-    rec = [recovery_hours(s, p) for s in sc if lab[s["id"]] == "malicious"
-           and rank(res[s["id"]]["final"]) > rank(res[s["id"]]["baseline"])]
-    rec = [r for r in rec if r is not None]
+    # audit fix N2: average only attacks whose SCORE is below the FULL_ACCESS threshold at the end of
+    # the attack. An attack restricted by a gate alone has no score recovery ("not applicable", not 1 h).
+    per_attack = {}
+    for s in sc:
+        if lab[s["id"]] == "malicious":
+            left_band = bool(res[s["id"]]["trace"]) and res[s["id"]]["trace"][-1][1] < p.th_full
+            per_attack[s["id"]] = recovery_hours(s, p) if left_band else "not applicable"
+    rec = [r for r in per_attack.values() if isinstance(r, float)]
     return {"precision": c["precision"], "recall": c["recall_detection_rate"], "fpr": c["false_positive_rate"],
             "false_restrictions": fp, "missed_restrictions": fn, "authorization_flips_vs_deployed": flips,
             "mean_recovery_hours": (sum(rec) / len(rec)) if rec else None,
+            "recovery_attacks_included": len(rec),
+            "recovery_hours_per_attack": "; ".join(f"{k}={v if v is not None else 'not within 60 d'}"
+                                                   for k, v in per_attack.items()),
             "never_recovers_within_60d": sum(1 for s in sc if lab[s["id"]] != "identity"
                                              and recovery_hours(s, p) is None
                                              and rank(simulate_dtgf(s, p)["final"]) > rank(simulate_dtgf(s, p)["baseline"])),
@@ -52,8 +59,8 @@ def _metrics(sc: list[dict], p: oracle.Params, ref: dict | None = None) -> dict:
 
 
 def recovery_hours(s: dict, p: oracle.Params, max_hours: int = 24 * 60):
-    """Hours until the SCORE-based level returns to the baseline with hourly evaluations
-    and no new evidence. Gate G7 / revocations follow the governance lifecycle (cooldown,
+    """Hours until the SCORE-based level returns to the baseline and STAYS there, with hourly
+    evaluations and no new evidence (a score that falls out again has not recovered). Gate G7 / revocations follow the governance lifecycle (cooldown,
     approvals) and are excluded here: this measures the scoring dynamics only."""
     r = simulate_dtgf(s, p)
     if rank(r["final"]) <= rank(r["baseline"]):
@@ -74,14 +81,17 @@ def recovery_hours(s: dict, p: oracle.Params, max_hours: int = 24 * 60):
             return None   # identity / org changes do not recover by time
     q = oracle.Params(**{**p.as_dict(), "gates": False, "onboarding_gate": False})
     h = r["h"]   # audit fix B2: H after the last evaluation (was: the last aggregate score T)
+    back = None
     for hour in range(1, max_hours + 1):
         for o in events:
             o.age_hours += 1
         ev = oracle.evaluate(e, events, h, 1.0, q, today=today)
         h = ev.h_next
-        if rank(ev.final_level) <= rank(r["baseline"]):
-            return float(hour)
-    return None
+        if rank(ev.final_level) > rank(r["baseline"]):
+            back = None
+        elif back is None:
+            back = float(hour)
+    return back
 
 
 def cadence_test(p: oracle.Params) -> list[dict]:
@@ -155,5 +165,7 @@ def run(outdir: Path, redteam_dir: Path | None = None) -> dict:
         "scenarios": [s["id"] for s in sc], "n_malicious": sum(s["label"] == "malicious" for s in sc),
         "n_benign": sum(s["label"] == "benign" for s in sc), "deployed_params": base.as_dict(),
         "level": "model-level (reference model); validated against the live system in closed_loop/baselines",
-        "recovery_definition": recovery_hours.__doc__.strip()})
+        "recovery_definition": recovery_hours.__doc__.strip(),
+        "recovery_average": "mean over attacks whose score is below the FULL_ACCESS threshold at the end of the "
+                            "attack; attacks whose score never left the band are 'not applicable'"})
     return {"settings": len(rows), "deployed": {k: rows[0][k] for k in ("recall", "fpr", "precision")}}

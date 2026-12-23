@@ -1,0 +1,453 @@
+{
+  "delay": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 2119.654,
+      "sd": 2.8961878392121028,
+      "ci95_low": 2112.458889892565,
+      "ci95_high": 2126.849110107435,
+      "p50": 2118.782,
+      "p95": 2122.4755999999998,
+      "p99": 2122.80392,
+      "min": 2117.294,
+      "max": 2122.886,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 895.7341666666666,
+      "sd": 8.524286701341408,
+      "ci95_low": 886.7870211749499,
+      "ci95_high": 904.6813121583833,
+      "p50": 896.202,
+      "p95": 904.9532499999999,
+      "p99": 905.97385,
+      "min": 880.916,
+      "max": 906.2289999999999,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 24,
+      "n": 96,
+      "p": 0.25,
+      "ci95_low": 0.17413849417796745,
+      "ci95_high": 0.3450999795644406
+    },
+    "unavailable_share": {
+      "k": 0,
+      "n": 96,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.03847694748481595
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "PENDING": 9
+    },
+    "publish_blocked_s_max": 0.0003585210006349371
+  },
+  "governance": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 4376.575,
+      "sd": 593.7809303328963,
+      "ci95_low": 2901.422347400432,
+      "ci95_high": 5851.727652599568,
+      "p50": 4042.406,
+      "p95": 4960.1684,
+      "p99": 5041.74728,
+      "min": 4025.177,
+      "max": 5062.142,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 23074.558666666664,
+      "sd": 556.3475927172399,
+      "ci95_low": 22490.61269788265,
+      "ci95_high": 23658.504635450678,
+      "p50": 22719.4395,
+      "p95": 23794.160000000003,
+      "p99": 23795.2688,
+      "min": 22710.534,
+      "max": 23795.546000000002,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 74,
+      "n": 208,
+      "p": 0.3557692307692308,
+      "ci95_low": 0.2938620627293385,
+      "ci95_high": 0.42290744807496067
+    },
+    "unavailable_share": {
+      "k": 48,
+      "n": 208,
+      "p": 0.23076923076923078,
+      "ci95_low": 0.17870468909413198,
+      "ci95_high": 0.29259839774055973
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 6,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "PENDING": 9
+    },
+    "publish_blocked_s_max": 0.0004314560001148493
+  },
+  "kafka": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 15657.792,
+      "sd": 6414.399402405574,
+      "ci95_low": -277.74551884012726,
+      "ci95_high": 31593.329518840124,
+      "p50": 19310.987999999998,
+      "p95": 19401.071699999997,
+      "p99": 19409.079139999998,
+      "min": 8251.307,
+      "max": 19411.081,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 12879.362500000001,
+      "sd": 6601.748113495326,
+      "ci95_low": 5950.12572740132,
+      "ci95_high": 19808.599272598683,
+      "p50": 17047.785499999998,
+      "p95": 17138.038,
+      "p99": 17138.406,
+      "min": 2890.26,
+      "max": 17138.498,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 302,
+      "n": 1636,
+      "p": 0.1845965770171149,
+      "ci95_low": 0.16654276295287293,
+      "ci95_high": 0.2041281603850885
+    },
+    "unavailable_share": {
+      "k": 0,
+      "n": 1636,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.002342665291574503
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "PENDING": 6,
+      "COMMITTED": 3
+    },
+    "publish_blocked_s_max": 21.00637748600002
+  },
+  "keycloak": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 195.58266666666665,
+      "sd": 6.79159571333079,
+      "ci95_low": 178.71004594055654,
+      "ci95_high": 212.45528739277677,
+      "p50": 196.989,
+      "p95": 201.10379999999998,
+      "p99": 201.46955999999997,
+      "min": 188.198,
+      "max": 201.56099999999998,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 661.6386666666667,
+      "sd": 357.37197532020707,
+      "ci95_low": 286.53877034936977,
+      "ci95_high": 1036.7385629839637,
+      "p50": 568.8955000000001,
+      "p95": 1167.3332500000001,
+      "p99": 1323.8794500000004,
+      "min": 325.197,
+      "max": 1363.016,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 20,
+      "n": 928,
+      "p": 0.021551724137931036,
+      "ci95_low": 0.013993975796516164,
+      "ci95_high": 0.033054363749604125
+    },
+    "unavailable_share": {
+      "k": 0,
+      "n": 928,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0041225890752248015
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "COMMITTED": 9
+    },
+    "publish_blocked_s_max": 0.0009067979999599629
+  },
+  "ledger": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 646.744,
+      "sd": 73.51340335612278,
+      "ci95_low": 464.11184321852693,
+      "ci95_high": 829.3761567814731,
+      "p50": 610.2030000000001,
+      "p95": 719.2515000000001,
+      "p99": 728.9447,
+      "min": 598.661,
+      "max": 731.368,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 848.2661666666667,
+      "sd": 9.4677898459285,
+      "ci95_low": 838.328714278634,
+      "ci95_high": 858.2036190546993,
+      "p50": 849.5165,
+      "p95": 858.41925,
+      "p99": 859.5246500000001,
+      "min": 832.351,
+      "max": 859.801,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 24,
+      "n": 927,
+      "p": 0.025889967637540454,
+      "ci95_low": 0.01745862644825138,
+      "ci95_high": 0.03823463006284568
+    },
+    "unavailable_share": {
+      "k": 0,
+      "n": 927,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.004127017958802013
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "PENDING": 9
+    },
+    "publish_blocked_s_max": 0.0012563259988382924
+  },
+  "none": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 1988.5196666666668,
+      "sd": 111.66127284933364,
+      "ci95_low": 1711.1153001370922,
+      "ci95_high": 2265.9240331962415,
+      "p50": 1936.0040000000001,
+      "p95": 2098.6817,
+      "p99": 2113.14194,
+      "min": 1912.798,
+      "max": 2116.757,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 724.791,
+      "sd": 126.47770340894085,
+      "ci95_low": 592.0391987636679,
+      "ci95_high": 857.5428012363323,
+      "p50": 662.336,
+      "p95": 888.19375,
+      "p99": 889.63315,
+      "min": 624.4060000000001,
+      "max": 889.993,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 20,
+      "n": 95,
+      "p": 0.21052631578947367,
+      "ci95_low": 0.14062079660997456,
+      "ci95_high": 0.30293333444415654
+    },
+    "unavailable_share": {
+      "k": 0,
+      "n": 95,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.038866226366226365
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "PENDING": 9
+    },
+    "publish_blocked_s_max": 0.00034642199989320943
+  },
+  "redis": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 944.2646666666666,
+      "sd": 815.1610164086194,
+      "ci95_low": -1080.870992332646,
+      "ci95_high": 2969.400325665979,
+      "p50": 805.945,
+      "p95": 1718.3569,
+      "p99": 1799.46018,
+      "min": 207.113,
+      "max": 1819.736,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 3420.33,
+      "sd": 8378.063251933589,
+      "ci95_low": -5373.338430000002,
+      "ci95_high": 12213.998430000001,
+      "p50": 0.0,
+      "p95": 15391.485,
+      "p99": 19495.881000000005,
+      "min": 0.0,
+      "max": 20521.98,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 4,
+      "n": 60,
+      "p": 0.06666666666666667,
+      "ci95_low": 0.02622827414319792,
+      "ci95_high": 0.15925579893767722
+    },
+    "unavailable_share": {
+      "k": 36,
+      "n": 60,
+      "p": 0.6,
+      "ci95_low": 0.47365824394206846,
+      "ci95_high": 0.714306969962345
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 3,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "COMMITTED": 10,
+      "PENDING": 4
+    },
+    "publish_blocked_s_max": 0.0003282580005361524
+  },
+  "trust": {
+    "runs": 3,
+    "errors": 0,
+    "recovered_runs": 3,
+    "recovery_ms": {
+      "n": 3,
+      "mean": 5646.528333333333,
+      "sd": 112.43716187423698,
+      "ci95_low": 5367.196396053772,
+      "ci95_high": 5925.860270612893,
+      "p50": 5596.391,
+      "p95": 5757.4199,
+      "p99": 5771.73358,
+      "min": 5567.882,
+      "max": 5775.312,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "access_kept_after_attack_ms": {
+      "n": 6,
+      "mean": 6623.9929999999995,
+      "sd": 8719.539760822907,
+      "ci95_low": -2528.0913437392055,
+      "ci95_high": 15776.077343739205,
+      "p50": 3208.8715,
+      "p95": 19123.783,
+      "p99": 23359.063000000002,
+      "min": 2721.571,
+      "max": 24417.882999999998,
+      "p95_ci95_low": null,
+      "p95_ci95_high": null
+    },
+    "stale_unsafe_share": {
+      "k": 75,
+      "n": 1132,
+      "p": 0.06625441696113074,
+      "ci95_low": 0.05318220088728813,
+      "ci95_high": 0.08226062846497366
+    },
+    "unavailable_share": {
+      "k": 2,
+      "n": 1132,
+      "p": 0.0017667844522968198,
+      "ci95_low": 0.00048463966357437495,
+      "ci95_high": 0.006419139877516565
+    },
+    "missed_events": 0,
+    "events_acked": 27,
+    "inconsistent_end": 0,
+    "recovered_handoffs": 0,
+    "dead_handoffs": 0,
+    "ledger_status_after": {
+      "COMMITTED": 13,
+      "PENDING": 8
+    },
+    "publish_blocked_s_max": 0.00033499100027256645
+  }
+}

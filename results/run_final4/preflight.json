@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "check": "migration 002 (outbox, lifecycle tables)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "migration 003 (contextual penalty)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "exactly one active policy",
+      "ok": true,
+      "detail": "active policies = 1"
+    },
+    {
+      "check": "kafka topic trust-evidence-events",
+      "ok": true,
+      "detail": "exists"
+    },
+    {
+      "check": "trust-service /health",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "trust-service Kafka consumer consuming",
+      "ok": true,
+      "detail": "state=consuming"
+    },
+    {
+      "check": "governance-engine /health",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "PEP reachable via gateway and refuses unknown entity",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "check": "ledger mode fabric",
+      "ok": true,
+      "detail": "connector fabric_gateway=connected "
+    },
+    {
+      "check": "Kafka -> trust_events smoke test",
+      "ok": true,
+      "detail": "17 ms"
+    }
+  ]
+}
